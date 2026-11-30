@@ -76,7 +76,7 @@ export default function MigreringDetaljerPage() {
                                 data-color={migrering.status?.endsWith("AVBRUTT") ? "danger" : "success"}
                                 // className={"whitespace-nowrap overflow-hidden text-ellipsis max-w-75 content-center inline-block"}
                             >
-                                {status}
+                                {status?.toLocaleUpperCase()}
                             </Tag>
                         </VStack>
                     </HGrid>

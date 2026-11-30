@@ -1,5 +1,4 @@
-import type {components} from "../../../../openapi/arena-migrering-typer";
-import {HGrid, List, Table} from "@navikt/ds-react";
+import {List, Table, VStack} from "@navikt/ds-react";
 import TilleggsinfoWrap from "~/features/migrering/components/TilleggsinfoWrap";
 import type {MigreringSimuleringResultatHendelseResponse} from "~/features/migrering/clients/hendelse-client.server";
 
@@ -14,12 +13,23 @@ export default function TilleggsinfoSimuleringResultat({data}: {
                     <Table.HeaderCell style={{verticalAlign: "top"}}>Opplysninger</Table.HeaderCell>
                     <Table.DataCell>
                         <List as="ul" size={"small"}>
-                            {data.simulerteOpplysninger?.map((opplysning, index) => (
-                                console.log("opplysning", opplysning),
-                                <List.Item key={index} title={opplysning.navn}>
-                                        {opplysning.uuid}
-                                </List.Item>
-                            ))}
+                            {data.simulerteOpplysninger?.map((opplysning, index) => {
+                                const verdi = opplysning.verdi;
+                                let v = undefined;
+                                if (verdi === undefined || verdi === null) {
+                                } else if (verdi.datatype === "periode") {
+                                } else if (verdi.datatype === "barn") {
+                                } else if (verdi.datatype === "boolsk") {
+                                    v = verdi.verdi ? "Ja" : "Nei";
+                                } else {
+                                    v = verdi.verdi;
+                                }
+                                return (
+                                    <List.Item key={index} title={opplysning.navn + " (" + opplysning.uuid + ")"}>
+                                        {v}
+                                    </List.Item>
+                                )
+                            })}
                         </List>
                     </Table.DataCell>
                 </Table.Row>
