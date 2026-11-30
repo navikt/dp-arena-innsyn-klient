@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Henter en lagret hendelse for én migrering
+         * Henter en hendelse for én migrering
          * @description Krever saksbehandlergruppe og tilgang til personen i StPeter.
          */
         get: {
@@ -52,6 +52,72 @@ export interface paths {
                     content?: never;
                 };
                 /** @description Ingen tilgang til personen eller hendelsen finnes ikke */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/arena/migrering/melding/{meldingId}/raw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Henter rå JSON for en migreringsmelding
+         * @description Krever saksbehandlergruppe og tilgang til personen i StPeter.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    meldingId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Migreringsmeldingen ble funnet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JsonMessage"];
+                    };
+                };
+                /** @description Ugyldig MeldingId */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+                /** @description Manglende eller ugyldig autentisering */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Ingen tilgang til personen eller meldingen finnes ikke */
                 403: {
                     headers: {
                         [name: string]: unknown;
@@ -114,7 +180,7 @@ export interface paths {
                     content: {
                         /**
                          * @example event: migrering_startet
-                         *     data: {"status":"startet"}
+                         *     data: {"id": 42, "hendelse": "migrering_startet", "tidspunkt": "2024-06-05T12:34:56Z", "opprinnelse": "Intern"}
                          *     id: 42
                          */
                         "text/event-stream": string;
@@ -337,18 +403,225 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Format: bigdecimal */
+        PengeVerdi: number;
+        JsonMessage: string;
+        TekstVerdi: string;
+        /** Format: date */
+        DatoVerdi: string;
+        /** Format: int32 */
+        HeltallVerdi: number;
+        UlidVerdi: string;
+        /** Format: double */
+        DesimaltallVerdi: number;
+        BoolskVerdi: boolean;
+        Barneliste: components["schemas"]["BarnVerdi"][];
+        BarnVerdi: {
+            /** @enum {string} */
+            kilde?: "Register" | "Søknad" | "Saksbehandler";
+            /** @description Fødselsnummer eller D-nummer for barn fra Folkeregisteret */
+            ident?: string;
+            /** Format: date */
+            "f\u00F8dselsdato": string;
+            fornavnOgMellomnavn?: string;
+            etternavn?: string;
+            /** @deprecated */
+            statsborgerskap?: string;
+            oppholdsland?: string;
+            "fors\u00F8rgeransvar": boolean;
+            kvalifiserer: boolean;
+            begrunnelse?: string;
+        };
+        OpplysningVerdiType: components["schemas"]["PengeVerdi"] | components["schemas"]["TekstVerdi"] | components["schemas"]["DatoVerdi"] | components["schemas"]["HeltallVerdi"] | components["schemas"]["UlidVerdi"] | components["schemas"]["DesimaltallVerdi"] | components["schemas"]["BoolskVerdi"];
+        TypetOpplysningVerdi: components["schemas"]["TekstOpplysningVerdi"] | components["schemas"]["DatoOpplysningVerdi"] | components["schemas"]["HeltallOpplysningVerdi"] | components["schemas"]["DesimaltallOpplysningVerdi"] | components["schemas"]["PengeOpplysningVerdi"] | components["schemas"]["BoolskOpplysningVerdi"] | components["schemas"]["BarnOpplysningVerdi"] | components["schemas"]["UlidOpplysningVerdi"] | components["schemas"]["PeriodeOpplysningVerdi"];
+        TekstOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "tekst" | "inntekt";
+            verdi: components["schemas"]["TekstVerdi"];
+        };
+        DatoOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "dato";
+            verdi: components["schemas"]["DatoVerdi"];
+        };
+        HeltallOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "heltall";
+            verdi: components["schemas"]["HeltallVerdi"];
+        };
+        DesimaltallOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "desimaltall";
+            verdi: components["schemas"]["DesimaltallVerdi"];
+            /** @enum {string} */
+            enhet?: "timer" | "prosent" | "G" | "dager" | "uker" | "måneder" | "år";
+        };
+        PengeOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "penger";
+            verdi: components["schemas"]["PengeVerdi"];
+        };
+        BoolskOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "boolsk";
+            verdi: components["schemas"]["BoolskVerdi"];
+        };
+        BarnOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "barn";
+            verdi: components["schemas"]["Barneliste"];
+            /** Format: uuid */
+            "s\u00F8knadBarnId"?: string;
+        };
+        UlidOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "ulid";
+            verdi: components["schemas"]["UlidVerdi"];
+        };
+        PeriodeOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "periode";
+            /** Format: date */
+            fom: string;
+            /** Format: date */
+            tom: string;
+        };
         MigreringHendelseResponse: {
             /** Format: int64 */
             id: number;
-            sakId: number;
-            /** Format: uuid */
-            meldingId?: string;
-            initiertAv: string;
             hendelse: string;
-            data: string;
-            opprinnelse: string;
+            /** Format: uuid */
+            meldingId: string;
             /** Format: date-time */
             tidspunkt: string;
+            opprinnelse: string;
+        };
+        MigreringStartetHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "migrering_startet";
+        };
+        MigreringAvbruttHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            "\u00E5rsak"?: {
+                [key: string]: unknown;
+            };
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "migrering_avbrutt";
+        };
+        MigreringManglendeOpplysningerHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            manglendeOpplysninger?: components["schemas"]["ManglendeOpplysningResponse"][];
+            opplysninger?: components["schemas"]["OpplysningResponse"][];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "migrering_manglende_opplysninger";
+        };
+        MigreringOpplysningerHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            opplysninger?: components["schemas"]["OpplysningResponse"][];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "migrering_opplysninger";
+        };
+        MigreringSimuleringResultatHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            simulerteOpplysninger?: components["schemas"]["TypetOpplysningResponse"][];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "migrering_simulering_resultat";
+        };
+        MigreringSimuleringKontrollResultatHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            ok?: components["schemas"]["OpplysningKontrollResultatResponse"][];
+            feilet?: components["schemas"]["OpplysningKontrollResultatResponse"][];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "migrering_simulering_kontroll_resultat";
+        };
+        BehandlingOpprettetHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            /** Format: uuid */
+            behandlingId?: string;
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "behandling_opprettet";
+        };
+        ForslagTilBehandlingsresultatHendelseResponse: Omit<components["schemas"]["MigreringHendelseResponse"], "hendelse"> & {
+            opplysninger?: components["schemas"]["TypetOpplysningResponse"][];
+        } & {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            hendelse: "forslag_til_behandlingsresultat";
+        };
+        TypetOpplysningResponse: {
+            navn?: string;
+            verdi?: components["schemas"]["TypetOpplysningVerdi"];
+            /** Format: uuid */
+            uuid?: string;
+        };
+        ManglendeOpplysningResponse: {
+            navn?: string;
+            /** Format: uuid */
+            uuid?: string;
+        };
+        OpplysningResponse: {
+            navn?: string;
+            verdi?: components["schemas"]["OpplysningVerdiType"];
+            /** Format: uuid */
+            uuid?: string;
+        };
+        OpplysningKontrollResultatResponse: {
+            /** Format: uuid */
+            uuid?: string;
+            navn?: string;
+            ok?: boolean;
+            dpSakVerdi?: components["schemas"]["OpplysningVerdiType"];
+            arenaVerdi?: components["schemas"]["OpplysningVerdiType"];
         };
         StartMigreringRequest: {
             /**

@@ -1,20 +1,32 @@
-import {Accordion, BodyShort, Button, HStack, List, Table, Tag} from "@navikt/ds-react";
+import {Accordion, BodyShort, Button, HStack, Table, Tag} from "@navikt/ds-react";
 import {z} from "zod";
 import {useFetcher} from "react-router";
 import type {loader} from "~/features/migrering/hendelse";
 import type {Migreringshendelse as Hendelse} from "~/features/migrering/use-migreringshendelser";
-import type {MigreringHendelseResponse} from "~/features/migrering/clients/hendelse-client.server";
-import {
-    lesHendelsesdata,
-    MigreringshendelseRawVisningDialog
-} from "~/features/migrering/components/MigreringshendelseRawVisningDialog";
+import type {
+    BehandlingOpprettetHendelseResponse,
+    ForslagTilBehandlingsresultatHendelseResponse,
+    MigreringHendelseResponse,
+    MigreringSimuleringKontrollResultatHendelseResponse,
+    MigreringSimuleringResultatHendelseResponse
+} from "~/features/migrering/clients/hendelse-client.server";
+import {MigreringshendelseRawVisningDialog} from "~/features/migrering/components/MigreringshendelseRawVisningDialog";
 import {ArrowLeftIcon, ArrowRightIcon} from "@navikt/aksel-icons";
+import type {components} from "../../../../openapi/arena-migrering-typer";
+import TilleggsinfoManglendeOpplysninger from "~/features/migrering/components/TilleggsinfoManglendeOpplysninger";
+import TilleggsinfoOpplysninger from "~/features/migrering/components/TilleggsinfoOpplysninger";
+import TilleggsinfoSimuleringResultat from "~/features/migrering/components/TilleggsinfoSimuleringResultat";
+import TilleggsinfoSimuleringKontrollResultat
+    from "~/features/migrering/components/TilleggsinfoSimuleringKontrollResultat";
+import TilleggsinfoBehandlingOpprettet from "~/features/migrering/components/TilleggsinfoBehandlingOpprettet";
+import TilleggsinfoForslagTilBehandlingsresultat
+    from "~/features/migrering/components/TilleggsinfoForslagTilBehandlingsresultat";
 
 
 export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
     const fetcher = useFetcher<typeof loader>();
     const laster = fetcher.state !== "idle";
-    const innhold = fetcher.data?.hendelse ? lesHendelsesdata(fetcher.data.hendelse.data) : undefined;
+    const innhold = fetcher.data?.hendelse || undefined;
 
     function hentDetaljer() {
         if (hendelse.id !== undefined) {
@@ -51,8 +63,8 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
                             </Button>
                         </>
                     )}
-                    {innhold?.feil && <p role="alert">{innhold.feil}</p>}
-                    {innhold && <MigreringshendelseRawVisningDialog tekst={innhold.tekst}/>}
+                    {/*{innhold?.feil && <p role="alert">{innhold.feil}</p>}*/}
+                    {innhold && <MigreringshendelseRawVisningDialog tekst={innhold.meldingId}/>}
                     <Table size="small">
                         <Table.Header>
                             <Table.Row>
@@ -66,10 +78,9 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
                             {fetcher.data?.hendelse &&
                                 (
                                     <Table.ExpandableRow key={hendelse.id}
-                                                         content={innhold && !innhold.feil
-                                                             ? <Tilleggsinfo hendelse={fetcher.data.hendelse}
-                                                                             data={innhold.data}/>
-                                                             : null}
+                                                         content={<Tilleggsinfo hendelse={fetcher.data.hendelse}
+                                                         />
+                                                         }
                                                          expandOnRowClick
                                     >
                                         <Table.HeaderCell
@@ -95,111 +106,40 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
 
 function HendelseTag({hendelse}: { hendelse: Hendelse }) {
     switch (hendelse.hendelse) {
-        case "MIGRERING_AVBRUTT":
-            return <Tag variant="moderate" data-color={"warning"} size={"small"}>{hendelse.hendelse}</Tag>;
+        case "migrering_avbrutt":
+            return <Tag variant="moderate" data-color={"warning"}
+                        size={"small"}>{hendelse.hendelse.toLocaleUpperCase()}</Tag>;
         default:
             return <Tag variant="moderate" data-color={"success"}
-                        size={"small"}>{hendelse.hendelse ?? "Ukjent hendelse"}</Tag>;
+                        size={"small"}>{hendelse.hendelse?.toLocaleUpperCase() ?? "Ukjent hendelse"}</Tag>;
     }
 }
 
-function Tilleggsinfo({hendelse, data}: { hendelse: MigreringHendelseResponse; data: unknown }) {
-    switch (hendelse.hendelse) {
-        case "MIGRERING_MANGLENDE_OPPLYSNINGER":
-            return <TilleggsinfoManglerOpplysninger data={data}/>;
-        case "MIGRERING_OPPLYSNINGER":
-            return <TilleggsinfoManglerOpplysninger data={data}/>;
-            case "MIGRERING_SIMULERING_RESULTAT":
-            return <TilleggsinfoManglerOpplysninger data={data}/>;
-        case "MIGRERING_AVBRUTT":
-            return <TilleggsinfoAvbrutt data={data}/>;
-        case "BEHANDLING_OPPRETTET":
-            return <BodyShort size={"small"}>🍾</BodyShort>
-        case "FORSLAG_TIL_BEHANDLINGSRESULTAT":
-            return <BodyShort size={"small"}>🚀</BodyShort>;
+function Tilleggsinfo({hendelse}: { hendelse: MigreringHendelseResponse; }) {
+    switch (hendelse.hendelse.toLocaleLowerCase()) {
+        case "migrering_manglende_opplysninger":
+            return <TilleggsinfoManglendeOpplysninger
+                data={hendelse as components["schemas"]["MigreringManglendeOpplysningerHendelseResponse"]}/>;
+        case "migrering_opplysninger":
+            return <TilleggsinfoOpplysninger
+                data={hendelse as components["schemas"]["MigreringOpplysningerHendelseResponse"]}/>;
+        case "migrering_avbrutt":
+            return <TilleggsinfoAvbrutt data={hendelse as components["schemas"]["MigreringAvbruttHendelseResponse"]}/>;
+        case "behandling_opprettet":
+            return <TilleggsinfoBehandlingOpprettet data={hendelse as BehandlingOpprettetHendelseResponse}/>;
+        case "forslag_til_behandlingsresultat":
+            return <TilleggsinfoForslagTilBehandlingsresultat
+                data={hendelse as ForslagTilBehandlingsresultatHendelseResponse}/>;
+        case "migrering_simulering_resultat":
+            return <TilleggsinfoSimuleringResultat data={hendelse as MigreringSimuleringResultatHendelseResponse}/>;
+        case "migrering_simulering_kontroll_resultat":
+            return <TilleggsinfoSimuleringKontrollResultat
+                data={hendelse as MigreringSimuleringKontrollResultatHendelseResponse}/>;
         default:
             return <BodyShort size={"small"}>Ingen tilleggsinformasjon tilgjengelig for denne hendelsen.</BodyShort>;
     }
 }
 
-function TilleggsinfoWrap({children}: { children: React.ReactNode }) {
-    return (
-        <Table size="small">
-            <Table.Header>
-                <Table.Row>
-                    <Table.HeaderCell scope="col">Nøkkel</Table.HeaderCell>
-                    <Table.HeaderCell scope="col">Verdi</Table.HeaderCell>
-                </Table.Row>
-            </Table.Header>
-            <Table.Body>
-                {children}
-            </Table.Body>
-        </Table>
-    );
-}
-
-const manglendeOpplysningerSchema = z.object({
-    manglendeOpplysninger: z.array(z.object({navn: z.string(), uuid: z.string()})).nullable().optional(),
-    opplysninger: z.array(z.object({navn: z.string(), uuid: z.string()})).optional(),
-    simulerteOpplysninger: z.array(z.object({navn: z.string(), uuid: z.string()})).optional(),
-});
-
-function TilleggsinfoManglerOpplysninger({data}: { data: unknown }) {
-    const resultat = manglendeOpplysningerSchema.safeParse(data);
-    if (!resultat.success) {
-        return <p role="alert">Hendelsen har et ukjent format. Se den opprinnelige
-            meldingen. {JSON.stringify(resultat.error)}</p>;
-    }
-    const opplysninger = resultat.data;
-    return (
-        <TilleggsinfoWrap>
-            {opplysninger.manglendeOpplysninger?.length === 0 || opplysninger.manglendeOpplysninger == null ? null : (
-                <Table.Row>
-                    <Table.HeaderCell style={{verticalAlign: "top"}}>Manglende opplysninger</Table.HeaderCell>
-                    <Table.DataCell>
-                            <List as="ul" size={"small"}>
-                                {opplysninger.manglendeOpplysninger?.map((opplysning, index) => (
-                                    <List.Item key={index} title={opplysning.navn}>
-                                        {opplysning.uuid}
-                                    </List.Item>
-                                ))}
-                            </List>
-                    </Table.DataCell>
-                </Table.Row>
-            )}
-
-            {opplysninger.simulerteOpplysninger?.length === 0 || opplysninger.simulerteOpplysninger == null ? null : (
-                <Table.Row>
-                    <Table.HeaderCell  style={{verticalAlign: "top"}}>Simulerte opplysninger</Table.HeaderCell>
-                    <Table.DataCell>
-                            <List as="ul" size={"small"}>
-                                {opplysninger.simulerteOpplysninger?.map((opplysning, index) => (
-                                    <List.Item key={index} title={opplysning.navn}>
-                                        {opplysning.uuid}
-                                    </List.Item>
-                                ))}
-                            </List>
-                    </Table.DataCell>
-                </Table.Row>
-            )}
-            {opplysninger.opplysninger?.length === 0 || opplysninger.opplysninger == null ? null : (
-                <Table.Row>
-                    <Table.HeaderCell  style={{verticalAlign: "top"}}>Opplysninger</Table.HeaderCell>
-                    <Table.DataCell>
-                            <List as="ul" size={"small"}>
-                                {opplysninger.opplysninger?.map((opplysning, index) => (
-                                    <List.Item key={index} title={opplysning.navn}>
-                                        {opplysning.uuid}
-                                    </List.Item>
-                                ))}
-                            </List>
-                    </Table.DataCell>
-                </Table.Row>
-            )}
-
-        </TilleggsinfoWrap>
-    );
-}
 
 function TilleggsinfoAvbrutt({data}: { data: unknown }) {
     const resultat = z.object({årsak: z.json()}).safeParse(data);

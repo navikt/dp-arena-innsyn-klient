@@ -8,19 +8,18 @@ import {Migreringshendelse} from "~/features/migrering/components/Migreringshend
 import type {components} from "../../../../openapi/arena-migrering-typer";
 import type {Migreringshendelse as Hendelse} from "~/features/migrering/use-migreringshendelser";
 
-const detaljer: components["schemas"]["MigreringHendelseResponse"] = {
+const detaljer: components["schemas"]["MigreringStartetHendelseResponse"] = {
     id: 42,
-    sakId: 123,
-    initiertAv: "syntetisk-ident",
-    hendelse: "MIGRERING_STARTET",
-    data: '{"beskrivelse":"Detaljinnhold"}',
+    hendelse: "migrering_startet",
     opprinnelse: "Intern",
     tidspunkt: "2026-11-11T12:00:00",
+    meldingId: "melding-1",
 };
 
 function visHendelser(
     loader: LoaderFunction,
     hendelser: Hendelse[] = [{id: 42, hendelse: "MIGRERING_STARTET"}],
+    meldingLoader: LoaderFunction = () => ({melding: {beskrivelse: "Detaljinnhold"}, feil: null}),
 ) {
     const RoutesStub = createRoutesStub([
         {
@@ -34,6 +33,7 @@ function visHendelser(
             ),
         },
         {path: "/api/migrering/hendelse/:hendelseId", loader},
+        {path: "/api/migrering/melding/:meldingId", loader: meldingLoader},
     ]);
     return render(<RoutesStub initialEntries={["/"]}/>);
 }
@@ -42,7 +42,7 @@ afterEach(cleanup);
 
 async function apneRawMelding() {
     fireEvent.click(await screen.findByRole("button", {name: "Vis raw melding"}));
-    return screen.getByRole("dialog", {name: "Raw melding"});
+    return screen.findByRole("dialog", {name: "Raw melding"});
 }
 
 describe("Migreringshendelse", () => {
@@ -53,14 +53,15 @@ describe("Migreringshendelse", () => {
         expect(loader).not.toHaveBeenCalled();
 
         fireEvent.click(knapp);
-        expect(within(await apneRawMelding()).getByText(/Detaljinnhold/)).toBeVisible();
-        fireEvent.click(screen.getAllByRole("button", {name: "Lukk"})[1]);
+        const dialog = await apneRawMelding();
+        expect(await within(dialog).findByText(/Detaljinnhold/)).toBeVisible();
+        fireEvent.click(within(dialog).getAllByRole("button", {name: "Lukk"})[1]);
         expect(loader).toHaveBeenCalledTimes(1);
         expect(loader.mock.calls[0][0].params.hendelseId).toBe("42");
 
         fireEvent.click(knapp);
         fireEvent.click(knapp);
-        expect(within(await apneRawMelding()).getByText(/Detaljinnhold/)).toBeVisible();
+        expect(await within(await apneRawMelding()).findByText(/Detaljinnhold/)).toBeVisible();
         expect(loader).toHaveBeenCalledTimes(1);
     });
 
@@ -81,7 +82,7 @@ describe("Migreringshendelse", () => {
         expect(loader).toHaveBeenCalledTimes(1);
 
         await act(async () => resolve({hendelse: detaljer, feil: null}));
-        expect(within(await apneRawMelding()).getByText(/Detaljinnhold/)).toBeVisible();
+        expect(await within(await apneRawMelding()).findByText(/Detaljinnhold/)).toBeVisible();
     });
 
     it("viser API-feil i elementet og lar brukeren prove igjen", async () => {
@@ -97,7 +98,7 @@ describe("Migreringshendelse", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Du har ikke tilgang");
 
         fireEvent.click(screen.getByRole("button", {name: "Prøv igjen"}));
-        expect(within(await apneRawMelding()).getByText(/Detaljinnhold/)).toBeVisible();
+        expect(await within(await apneRawMelding()).findByText(/Detaljinnhold/)).toBeVisible();
         expect(loader).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
@@ -107,27 +108,36 @@ describe("Migreringshendelse", () => {
             hendelse: {
                 ...detaljer,
                 id: Number(params.hendelseId),
-                data: JSON.stringify({beskrivelse: `Detaljer ${params.hendelseId}`}),
+                meldingId: `melding-${params.hendelseId}`,
             },
+            feil: null,
+        }));
+        const meldingLoader = vi.fn(({params}: LoaderFunctionArgs) => ({
+            melding: {beskrivelse: `Detaljer ${params.meldingId}`},
             feil: null,
         }));
         visHendelser(loader, [
             {id: 42, hendelse: "FORSTE"},
             {id: 43, hendelse: "ANDRE"},
-        ]);
+        ], meldingLoader);
 
         fireEvent.click(screen.getByRole("button", {name: "FORSTE DP-SAK"}));
-        expect(within(await apneRawMelding()).getByText(/Detaljer 42/)).toBeVisible();
-        fireEvent.click(screen.getAllByRole("button", {name: "Lukk"})[1]);
+        const dialog = await apneRawMelding();
+        expect(await within(dialog).findByText(/Detaljer melding-42/)).toBeVisible();
+        fireEvent.click(within(dialog).getAllByRole("button", {name: "Lukk"})[1]);
         expect(loader).toHaveBeenCalledTimes(1);
 
         fireEvent.click(screen.getByRole("button", {name: "ANDRE DP-SAK"}));
         await waitFor(() => expect(screen.getAllByRole("button", {name: "Vis raw melding"})).toHaveLength(2));
         const knapper = screen.getAllByRole("button", {name: "Vis raw melding"});
         fireEvent.click(knapper[1]);
-        expect(within(screen.getByRole("dialog", {name: "Raw melding"})).getByText(/Detaljer 43/)).toBeVisible();
-        expect(screen.getByText(/Detaljer 42/)).toBeInTheDocument();
+        const andreDialog = await screen.findByRole("dialog", {name: "Raw melding"});
+        expect(await within(andreDialog).findByText(/Detaljer melding-43/)).toBeVisible();
+        expect(within(andreDialog).queryByText(/Detaljer melding-42/)).not.toBeInTheDocument();
+        expect(screen.getByText(/Detaljer melding-42/)).toBeInTheDocument();
         expect(loader).toHaveBeenCalledTimes(2);
+        expect(meldingLoader.mock.calls.map(([args]) => args.params.meldingId))
+            .toEqual(["melding-42", "melding-43"]);
     });
 
     it("viser manglende ID uten a kalle API-et", async () => {
@@ -140,66 +150,80 @@ describe("Migreringshendelse", () => {
     });
 
     it("viser detaljinnhold som tekst, ikke HTML", async () => {
-        const loader = vi.fn().mockReturnValue({
-            hendelse: {...detaljer, data: "<script>sensitivtInnhold()</script>"},
+        const loader = vi.fn().mockReturnValue({hendelse: detaljer, feil: null});
+        const meldingLoader = vi.fn().mockReturnValue({
+            melding: {beskrivelse: "<script>sensitivtInnhold()</script>"},
             feil: null,
         });
-        const {container} = visHendelser(loader);
+        const {container} = visHendelser(loader, undefined, meldingLoader);
 
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
-        expect(within(await apneRawMelding()).getByText("<script>sensitivtInnhold()</script>")).toBeVisible();
-        expect(screen.getByRole("alert")).toHaveTextContent("Viser originalteksten.");
+        expect(await within(await apneRawMelding()).findByText(/<script>sensitivtInnhold\(\)<\/script>/)).toBeVisible();
         expect(container.querySelector("script")).toBeNull();
     });
 
     it("viser JSON-lister i JSON-visningen", async () => {
-        const loader = vi.fn().mockReturnValue({
-            hendelse: {...detaljer, data: '[{"beskrivelse":"Listeinnhold"}]'},
+        const loader = vi.fn().mockReturnValue({hendelse: detaljer, feil: null});
+        const meldingLoader = vi.fn().mockReturnValue({
+            melding: [{beskrivelse: "Listeinnhold"}],
             feil: null,
         });
-        visHendelser(loader);
+        visHendelser(loader, undefined, meldingLoader);
 
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
-        expect(within(await apneRawMelding()).getByText(/Listeinnhold/)).toBeVisible();
+        expect(await within(await apneRawMelding()).findByText(/Listeinnhold/)).toBeVisible();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
-    it.each(["null", "42", '"tekst"'])("viser originaltekst og beskjed for JSON-verdien %s", async (tekst) => {
-        const loader = vi.fn().mockReturnValue({
-            hendelse: {...detaljer, data: tekst},
+    it.each([null, 42, "tekst"])("viser JSON-verdien %s i raw melding", async (melding) => {
+        const loader = vi.fn().mockReturnValue({hendelse: detaljer, feil: null});
+        const meldingLoader = vi.fn().mockReturnValue({
+            melding,
             feil: null,
         });
-        visHendelser(loader);
+        visHendelser(loader, undefined, meldingLoader);
 
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
-        expect(await screen.findByRole("alert")).toHaveTextContent("Viser originalteksten.");
-        expect(within(await apneRawMelding()).getByText(tekst)).toBeVisible();
+        expect(await within(await apneRawMelding()).findByText(JSON.stringify(melding))).toBeVisible();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
 
     it.each([
-        {hendelse: "MIGRERING_STARTET_MED_MANGLENDE_OPPLYSNINGER", data: "{}"},
-        {hendelse: "MIGRERING_STARTET_MED_MANGLENDE_OPPLYSNINGER", data: '{"manglendeOpplysninger":null,"opplysninger":[]}'},
-        {hendelse: "MIGRERING_AVBRUTT", data: "{}"},
-    ])("viser formatfeil uten a krasje for $hendelse med $data", async (innhold) => {
+        {manglendeOpplysninger: undefined, opplysninger: undefined},
+        {manglendeOpplysninger: [], opplysninger: []},
+    ])("viser tomme opplysninger uten a krasje med %j", async (innhold) => {
         const loader = vi.fn().mockReturnValue({
-            hendelse: {...detaljer, ...innhold},
+            hendelse: {...detaljer, hendelse: "migrering_manglende_opplysninger", ...innhold},
             feil: null,
         });
         visHendelser(loader);
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
         await screen.findByRole("button", {name: "Vis raw melding"});
 
+        fireEvent.click(screen.getByRole("button", {name: "Vis mer"}));
+        expect(await screen.findByRole("columnheader", {name: "Nøkkel"})).toBeVisible();
+        expect(screen.queryByText("Manglende opplysninger")).not.toBeInTheDocument();
+        expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("viser formatfeil nar arsaken til avbrutt migrering mangler", async () => {
+        const loader = vi.fn().mockReturnValue({
+            hendelse: {...detaljer, hendelse: "migrering_avbrutt"},
+            feil: null,
+        });
+        visHendelser(loader);
+        fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
+        fireEvent.click(await screen.findByRole("button", {name: "Vis mer"}));
+        expect(await screen.findByRole("alert")).toHaveTextContent("Hendelsen har et ukjent format.");
     });
 
     it("viser manglende opplysninger fra hendelsesdata", async () => {
         const loader = vi.fn().mockReturnValue({
             hendelse: {
                 ...detaljer,
-                hendelse: "MIGRERING_MANGLENDE_OPPLYSNINGER",
-                data: JSON.stringify({
-                    manglendeOpplysninger: [{navn: "Eksempelopplysning", uuid: "opplysning-1"}],
-                    opplysninger: [],
-                }),
+                hendelse: "migrering_manglende_opplysninger",
+                manglendeOpplysninger: [{navn: "Eksempelopplysning", uuid: "opplysning-1"}],
+                opplysninger: [],
             },
             feil: null,
         });
@@ -217,8 +241,8 @@ describe("Migreringshendelse", () => {
         const loader = vi.fn().mockReturnValue({
             hendelse: {
                 ...detaljer,
-                hendelse: "MIGRERING_AVBRUTT",
-                data: JSON.stringify({årsak: {beskrivelse: "Mangler grunnlag"}}),
+                hendelse: "migrering_avbrutt",
+                årsak: {beskrivelse: "Mangler grunnlag"},
             },
             feil: null,
         });
