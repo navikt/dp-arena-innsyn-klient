@@ -232,7 +232,7 @@ importers:
         version: 4.4.0
       isbot:
         specifier: ^5.1.36
-        version: 5.2.3
+        version: 5.2.4
       lru-cache:
         specifier: ^11.5.1
         version: 11.5.3
@@ -1860,8 +1860,8 @@ packages:
   is-promise@4.0.0:
     resolution: {integrity: sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ==}
 
-  isbot@5.2.3:
-    resolution: {integrity: sha512-e8gGz3VzAuImtTMnB5PqNRRWGAswObTc+X+X5a8PttKT78VSSFec98w9ZwUoy6jJdlvJkVdLiN+WMgA8TewoZg==}
+  isbot@5.2.4:
+    resolution: {integrity: sha512-qFPSy82nnxEUrHdKpIQPVpYwsGJqL/+VGWYVYP5c8XMOyRRPDVb1C5ZMwmKs3nB4Evsw/ux0WqHBkf2UUawC1A==}
     engines: {node: '>=18'}
 
   jiti@2.7.0:
@@ -3513,7 +3513,7 @@ snapshots:
       dedent: 1.7.2(babel-plugin-macros@3.1.0)
       es-module-lexer: 2.3.2
       exit-hook: 5.1.0
-      isbot: 5.2.3
+      isbot: 5.2.4
       jsesc: 3.1.0
       lodash: 4.18.1
       p-map: 7.0.4
@@ -4447,7 +4447,7 @@ snapshots:
 
   is-promise@4.0.0: {}
 
-  isbot@5.2.3: {}
+  isbot@5.2.4: {}
 
   jiti@2.7.0: {}
 
