@@ -1,5 +1,5 @@
 import type {components} from "../../../../openapi/arena-migrering-typer";
-import {List, Table} from "@navikt/ds-react";
+import {Box, List, Table} from "@navikt/ds-react";
 import TilleggsinfoWrap from "~/features/migrering/components/TilleggsinfoWrap";
 
 export default function TilleggsinfoOpplysninger({data}: {
@@ -8,6 +8,8 @@ export default function TilleggsinfoOpplysninger({data}: {
 
     console.log("TilleggsinfoOpplysninger data", data);
     return (
+        <Box padding={"space-32"} background={"neutral-moderate"} borderRadius={"12"} borderWidth={"1"}
+             borderColor={"neutral-subtle"}>
         <TilleggsinfoWrap>
             {data.opplysninger?.length === 0 || data.opplysninger == null ? null : (
                 <Table.Row>
@@ -24,5 +26,6 @@ export default function TilleggsinfoOpplysninger({data}: {
                 </Table.Row>
             )}
         </TilleggsinfoWrap>
+        </Box>
     );
 }

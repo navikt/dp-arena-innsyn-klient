@@ -3,6 +3,7 @@ import {Box, Table} from "@navikt/ds-react";
 import type {
     MigreringSimuleringKontrollResultatHendelseResponse
 } from "~/features/migrering/clients/hendelse-client.server";
+import  {OpplysningVerdi} from "~/features/migrering/components/OpplysningVerdi";
 
 export default function TilleggsinfoSimuleringKontrollResultat({data}: {
     data: MigreringSimuleringKontrollResultatHendelseResponse
@@ -26,13 +27,13 @@ export default function TilleggsinfoSimuleringKontrollResultat({data}: {
                 </Table.Header>
                 <Table.Body>
                     {kontrollerteOpplysninger.map((opplysning, index) => (
-                        <Table.Row>
+                        <Table.Row key={index}>
                             <Table.HeaderCell>{opplysning.ok ?
                                 <CheckmarkHeavyIcon title="a11y-title" fontSize="1.5rem" color={"green"}/> :
                                 <XMarkIcon title="a11y-title" fontSize="1.5rem" color={"red"}/>}</Table.HeaderCell>
                             <Table.DataCell>{opplysning.navn}</Table.DataCell>
-                            <Table.DataCell>{JSON.stringify(opplysning.dpSakVerdi)}</Table.DataCell>
-                            <Table.DataCell>{JSON.stringify(opplysning.arenaVerdi)}</Table.DataCell>
+                            <Table.DataCell><OpplysningVerdi verdi={opplysning.dpSakVerdi}/></Table.DataCell>
+                            <Table.DataCell><OpplysningVerdi verdi={opplysning.arenaVerdi}/></Table.DataCell>
                         </Table.Row>
                     ))}
 
