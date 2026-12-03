@@ -25,6 +25,7 @@ export default defineConfig(({mode}) => ({
     },
     resolve: {
         tsconfigPaths: true,
+        dedupe: ["react", "react-dom", "react-router"],
         alias: {
             "~": path.resolve(__dirname, "./app"),
         },
