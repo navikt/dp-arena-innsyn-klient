@@ -1,4 +1,4 @@
-import {Accordion, BodyShort, Button, HStack, Table, Tag} from "@navikt/ds-react";
+import {Accordion, BodyShort, Box, Button, Detail, HGrid, HStack, Label, Table, Tag, VStack} from "@navikt/ds-react";
 import {z} from "zod";
 import {useFetcher} from "react-router";
 import type {loader} from "~/features/migrering/hendelse";
@@ -21,6 +21,7 @@ import TilleggsinfoSimuleringKontrollResultat
 import TilleggsinfoBehandlingOpprettet from "~/features/migrering/components/TilleggsinfoBehandlingOpprettet";
 import TilleggsinfoForslagTilBehandlingsresultat
     from "~/features/migrering/components/TilleggsinfoForslagTilBehandlingsresultat";
+import {formaterTilNorskDato} from "~/utils/dato.utils";
 
 
 export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
@@ -65,38 +66,35 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
                     )}
                     {/*{innhold?.feil && <p role="alert">{innhold.feil}</p>}*/}
                     {innhold && <MigreringshendelseRawVisningDialog tekst={innhold.meldingId}/>}
-                    <Table size="small">
-                        <Table.Header>
-                            <Table.Row>
-                                <Table.HeaderCell/>
-                                <Table.HeaderCell scope="col">MeldingId</Table.HeaderCell>
-                                <Table.HeaderCell scope="col">Tidspunkt</Table.HeaderCell>
-                                <Table.HeaderCell scope="col">Opprinnelse</Table.HeaderCell>
-                            </Table.Row>
-                        </Table.Header>
-                        <Table.Body>
-                            {fetcher.data?.hendelse &&
-                                (
-                                    <Table.ExpandableRow key={hendelse.id}
-                                                         content={<Tilleggsinfo hendelse={fetcher.data.hendelse}
-                                                         />
-                                                         }
-                                                         expandOnRowClick
-                                    >
-                                        <Table.HeaderCell
-                                            scope="row">{fetcher.data.hendelse.meldingId}</Table.HeaderCell>
-                                        <Table.HeaderCell
-                                            scope="row">{fetcher.data.hendelse.tidspunkt}</Table.HeaderCell>
-                                        <Table.HeaderCell scope="row">
-                                            <Tag variant={"moderate"} size={"xsmall"} data-color={"neutral"}>
-                                                {fetcher.data.hendelse.opprinnelse.toLocaleUpperCase()}
-                                            </Tag>
-                                        </Table.HeaderCell>
-                                    </Table.ExpandableRow>
-                                )
-                            }
-                        </Table.Body>
-                    </Table>
+
+                    {fetcher.data?.hendelse &&
+                        (
+                            <VStack gap={"space-16"}>
+                                <Box padding={"space-16"} background={"neutral-moderate"} borderRadius={"12"}
+                                     borderWidth={"1"}
+                                     borderColor={"neutral-subtle"}>
+
+                                    <HGrid columns={3} gap={"space-16"}>
+                                    <VStack gap={"space-4"} align={"start"}>
+                                        <Label>MeldingId</Label>
+                                        <Detail>{fetcher.data.hendelse.meldingId}</Detail>
+                                    </VStack>
+                                    <VStack gap={"space-4"} align={"start"}>
+                                        <Label>Tidspunkt</Label>
+                                        <Detail>{formaterTilNorskDato(fetcher.data.hendelse.tidspunkt, true)}</Detail>
+                                    </VStack>
+                                    <VStack gap={"space-4"} align={"start"}>
+                                        <Label>Opprinnelse</Label>
+                                        <Detail>{fetcher.data.hendelse.opprinnelse}</Detail>
+                                    </VStack>
+                                    </HGrid>
+                                </Box>
+                                <Tilleggsinfo hendelse={fetcher.data.hendelse} key={fetcher.data.hendelse.id}/>
+                            </VStack>
+
+                        )
+                    }
+
 
                 </>
             </Accordion.Content>

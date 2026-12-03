@@ -200,7 +200,6 @@ describe("Migreringshendelse", () => {
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
         await screen.findByRole("button", {name: "Vis raw melding"});
 
-        fireEvent.click(screen.getByRole("button", {name: "Vis mer"}));
         expect(await screen.findByRole("columnheader", {name: "Nøkkel"})).toBeVisible();
         expect(screen.queryByText("Manglende opplysninger")).not.toBeInTheDocument();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -213,7 +212,7 @@ describe("Migreringshendelse", () => {
         });
         visHendelser(loader);
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
-        fireEvent.click(await screen.findByRole("button", {name: "Vis mer"}));
+        await screen.findByRole("button", {name: "Vis raw melding"});
         expect(await screen.findByRole("alert")).toHaveTextContent("Hendelsen har et ukjent format.");
     });
 
@@ -231,7 +230,6 @@ describe("Migreringshendelse", () => {
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
         await screen.findByRole("button", {name: "Vis raw melding"});
 
-        fireEvent.click(screen.getByRole("button", {name: "Vis mer"}));
         expect(screen.getByText("Eksempelopplysning")).toBeVisible();
         expect(screen.getByText("opplysning-1")).toBeVisible();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -250,7 +248,6 @@ describe("Migreringshendelse", () => {
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
         await screen.findByRole("button", {name: "Vis raw melding"});
 
-        fireEvent.click(screen.getByRole("button", {name: "Vis mer"}));
         expect(within(screen.getByRole("row", {name: /^Årsak/})).getByText(/Mangler grunnlag/)).toBeVisible();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
