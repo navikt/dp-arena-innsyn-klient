@@ -9,6 +9,8 @@ export type MigreringSimuleringResultatHendelseResponse = components["schemas"][
 export type MigreringSimuleringKontrollResultatHendelseResponse = components["schemas"]["MigreringSimuleringKontrollResultatHendelseResponse"];
 export type BehandlingOpprettetHendelseResponse = components["schemas"]["BehandlingOpprettetHendelseResponse"];
 export type ForslagTilBehandlingsresultatHendelseResponse = components["schemas"]["ForslagTilBehandlingsresultatHendelseResponse"];
+export type TypetOpplysningVerdiResponse = components["schemas"]["TypetOpplysningVerdi"];
+
 
 export async function hentHendelse(request: Request, hendelseId: number) {
     const token = await getSaksbehandlingOboToken(request);
