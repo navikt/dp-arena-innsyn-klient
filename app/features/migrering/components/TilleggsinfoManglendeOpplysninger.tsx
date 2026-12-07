@@ -1,45 +1,53 @@
 import type {components} from "../../../../openapi/arena-migrering-typer";
-import {Box, List, Table} from "@navikt/ds-react";
-import TilleggsinfoWrap from "~/features/migrering/components/TilleggsinfoWrap";
+import {Box, VStack} from "@navikt/ds-react";
+import {DataGrid} from "@navikt/ds-react/PREVIEW";
 
 export default function TilleggsinfoManglendeOpplysninger({data}: {
     data: components["schemas"]["MigreringManglendeOpplysningerHendelseResponse"]
 }) {
 
-    return (
-        <Box padding={"space-32"} background={"neutral-moderate"} borderRadius={"12"} borderWidth={"1"}
-             borderColor={"neutral-subtle"}>
-            <TilleggsinfoWrap>
-                {data.manglendeOpplysninger?.length === 0 || data.manglendeOpplysninger == null ? null : (
-                    <Table.Row>
-                        <Table.HeaderCell style={{verticalAlign: "top"}}>Manglende opplysninger</Table.HeaderCell>
-                        <Table.DataCell>
-                            <List as="ul" size={"small"}>
-                                {data.manglendeOpplysninger?.map((opplysning, index) => (
-                                    <List.Item key={index} title={opplysning.navn}>
-                                        {opplysning.uuid}
-                                    </List.Item>
-                                ))}
-                            </List>
-                        </Table.DataCell>
-                    </Table.Row>
-                )}
-                {data.opplysninger?.length === 0 || data.opplysninger == null ? null : (
-                    <Table.Row>
-                        <Table.HeaderCell style={{verticalAlign: "top"}}>Opplysninger</Table.HeaderCell>
-                        <Table.DataCell>
-                            <List as="ul" size={"small"}>
-                                {data.opplysninger?.map((opplysning, index) => (
-                                    <List.Item key={index} title={opplysning.navn}>
-                                        {opplysning.uuid}
-                                    </List.Item>
-                                ))}
-                            </List>
-                        </Table.DataCell>
-                    </Table.Row>
-                )}
+    const manglendeOpplysninger = data.manglendeOpplysninger ?? [];
+    const rader = manglendeOpplysninger.map((opplysning) => {
+        return {
+            navn: opplysning.navn,
+            uuid: opplysning.uuid,
+        } as ManglendeOpplysningData;
+    });
+    const kolonner = [
+        {
+            id: "uuid",
+            header: "UUID",
+            bodyCell: (row) => row.uuid,
+            isSortable: false,
+            width: {autoResizeOnce: true},
+        },
+        {
+            id: "navn",
+            header: "Navn",
+            bodyCell: (row) => row.navn,
+            isSortable: true,
+            width: {autoResizeOnce: true},
+        }
+    ]satisfies (DataGrid.Columns<ManglendeOpplysningData>[number] &
+        ({ isSortable?: never } | { isSortable: boolean; id: keyof ManglendeOpplysningData }))[];
 
-            </TilleggsinfoWrap>
+    return (
+
+        <Box padding={"space-32"}
+             background={"neutral-moderate"}
+             borderRadius={"12"} borderWidth={"1"}
+             borderColor={"neutral-subtle"}
+        >
+            <VStack height="60vh">
+                <DataGrid columns={kolonner} data={rader} getRowId={(row) => row.uuid}>
+                    <DataGrid.Table layout="fixed"/>
+                </DataGrid>
+            </VStack>
         </Box>
     );
+}
+
+type ManglendeOpplysningData = {
+    navn: string,
+    uuid: string,
 }
