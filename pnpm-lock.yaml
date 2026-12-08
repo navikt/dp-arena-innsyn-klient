@@ -208,7 +208,7 @@ importers:
         version: 8.23.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@navikt/ds-tailwind':
         specifier: ^8.16.2
-        version: 8.23.2
+        version: 8.24.0
       '@navikt/oasis':
         specifier: ^4.2.2
         version: 4.2.3
@@ -621,8 +621,8 @@ packages:
       react: ^17 || ^18 || ^19
       react-dom: ^17 || ^18 || ^19
 
-  '@navikt/ds-tailwind@8.23.2':
-    resolution: {integrity: sha512-WncPRTckQMH2Ls1fzaYAvHT1ocKmacVRKCrXElpvibnWSW7rbElslnx78kreKuXFTsKTDL2MptbtdPDbSuDDbA==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tailwind/8.23.2/17c7c988c9c91cb17361af1b357f58c335e6f981}
+  '@navikt/ds-tailwind@8.24.0':
+    resolution: {integrity: sha512-12QwMWi7sX6QUo1vsN/kNlbkhmcK0qYSDjsg/9uiFr8qo5d2vw3vqRMue7USlci6Nb3lE+S56bBGaQE8573u/A==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tailwind/8.24.0/c3ed63e71b7e39704e617bde49c3ddc749df67a1}
 
   '@navikt/ds-tokens@8.23.2':
     resolution: {integrity: sha512-ShgPiGRUOCyLEn0w7RpkAZJFUhZSKBDTOIhNJpRUO0zbVP0OzpFERsF2zMrcUv7Bk8DAqosxQeaXSHu+lX+Slg==, tarball: https://npm.pkg.github.com/download/@navikt/ds-tokens/8.23.2/f81e8ca281eeb12b0ed253fb5b7ddd1683a902b5}
@@ -3273,7 +3273,7 @@ snapshots:
       react-day-picker: 10.0.2(@types/react@19.3.3)(react@19.3.1)
       react-dom: 19.3.1(react@19.3.1)
 
-  '@navikt/ds-tailwind@8.23.2': {}
+  '@navikt/ds-tailwind@8.24.0': {}
 
   '@navikt/ds-tokens@8.23.2': {}
 
