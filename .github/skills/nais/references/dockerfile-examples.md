@@ -122,7 +122,7 @@ ENV PATH=/app/venv/bin:$PATH
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:d52e9296155e91621144e9929efeca124c2cbc8bc790b469ac12a1d5255740bb AS runner
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:872fcde39417388e2a37c26ec46c2b17b47c3ac7015bb22d135a1fb5721eb2af AS runner
 WORKDIR /app
 COPY src/ .
 COPY --from=builder /app/venv /app/venv
