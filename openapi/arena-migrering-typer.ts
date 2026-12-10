@@ -432,14 +432,56 @@ export interface components {
             kvalifiserer: boolean;
             begrunnelse?: string;
         };
-        OpplysningVerdiType: components["schemas"]["PengeVerdi"] | components["schemas"]["TekstVerdi"] | components["schemas"]["DatoVerdi"] | components["schemas"]["HeltallVerdi"] | components["schemas"]["UlidVerdi"] | components["schemas"]["DesimaltallVerdi"] | components["schemas"]["BoolskVerdi"];
+        /** @enum {string} */
+        OpplysningDatatype: "tekst" | "barn" | "inntekt" | "dato" | "heltall" | "desimaltall" | "penger" | "ulid" | "boolsk";
+        /**
+         * @description Verdi for en opplysning fra Arena. Skiller seg fra TypetOpplysningVerdi ved at inntekt er et objekt
+         *     og ikke en tekst.
+         */
+        ArenaOpplysningVerdi: components["schemas"]["TekstOpplysningVerdi"] | components["schemas"]["DatoOpplysningVerdi"] | components["schemas"]["HeltallOpplysningVerdi"] | components["schemas"]["DesimaltallOpplysningVerdi"] | components["schemas"]["PengeOpplysningVerdi"] | components["schemas"]["BoolskOpplysningVerdi"] | components["schemas"]["BarnOpplysningVerdi"] | components["schemas"]["UlidOpplysningVerdi"] | components["schemas"]["InntektOpplysningVerdi"];
+        InntektOpplysningVerdi: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            datatype: "inntekt";
+            verdi: components["schemas"]["InntektVerdi"];
+        };
+        InntektVerdi: {
+            inntektsId: string;
+            inntektsListe: components["schemas"]["KlassifisertInntektManedVerdi"][];
+            manueltRedigert?: boolean;
+            begrunnelseManueltRedigert?: string;
+            /**
+             * @description Måned på formatet ÅÅÅÅ-MM
+             * @example 2026-01
+             */
+            "sisteAvsluttendeKalenderM\u00E5ned": string;
+            /** Format: date-time */
+            hentetTidspunkt?: string;
+        };
+        KlassifisertInntektManedVerdi: {
+            /**
+             * @description Måned på formatet ÅÅÅÅ-MM
+             * @example 2026-01
+             */
+            "\u00E5rM\u00E5ned": string;
+            klassifiserteInntekter: components["schemas"]["KlassifisertInntektVerdi"][];
+            harAvvik?: boolean;
+        };
+        KlassifisertInntektVerdi: {
+            "bel\u00F8p": components["schemas"]["PengeVerdi"];
+            inntektKlasse: components["schemas"]["InntektKlasseVerdi"];
+        };
+        /** @enum {string} */
+        InntektKlasseVerdi: "ARBEIDSINNTEKT" | "DAGPENGER" | "DAGPENGER_FANGST_FISKE" | "SYKEPENGER_FANGST_FISKE" | "FANGST_FISKE" | "SYKEPENGER" | "TILTAKSLØNN" | "PLEIEPENGER" | "OMSORGSPENGER" | "OPPLÆRINGSPENGER";
         TypetOpplysningVerdi: components["schemas"]["TekstOpplysningVerdi"] | components["schemas"]["DatoOpplysningVerdi"] | components["schemas"]["HeltallOpplysningVerdi"] | components["schemas"]["DesimaltallOpplysningVerdi"] | components["schemas"]["PengeOpplysningVerdi"] | components["schemas"]["BoolskOpplysningVerdi"] | components["schemas"]["BarnOpplysningVerdi"] | components["schemas"]["UlidOpplysningVerdi"] | components["schemas"]["PeriodeOpplysningVerdi"];
         TekstOpplysningVerdi: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            datatype: "tekst" | "inntekt";
+            datatype: "tekst";
             verdi: components["schemas"]["TekstVerdi"];
         };
         DatoOpplysningVerdi: {
@@ -605,23 +647,26 @@ export interface components {
             uuid?: string;
         };
         ManglendeOpplysningResponse: {
-            navn?: string;
+            navn: string;
             /** Format: uuid */
-            uuid?: string;
+            uuid: string;
+            datatype: components["schemas"]["OpplysningDatatype"];
         };
         OpplysningResponse: {
-            navn?: string;
-            verdi?: components["schemas"]["OpplysningVerdiType"];
+            navn: string;
+            datatype: components["schemas"]["OpplysningDatatype"];
+            verdi?: components["schemas"]["ArenaOpplysningVerdi"];
             /** Format: uuid */
-            uuid?: string;
+            uuid: string;
         };
         OpplysningKontrollResultatResponse: {
             /** Format: uuid */
-            uuid?: string;
-            navn?: string;
-            ok?: boolean;
-            dpSakVerdi?: components["schemas"]["OpplysningVerdiType"];
-            arenaVerdi?: components["schemas"]["OpplysningVerdiType"];
+            uuid: string;
+            navn: string;
+            ok: boolean;
+            datatype: components["schemas"]["OpplysningDatatype"];
+            dpSakVerdi?: components["schemas"]["TypetOpplysningVerdi"];
+            arenaVerdi?: components["schemas"]["TypetOpplysningVerdi"];
         };
         StartMigreringRequest: {
             /**

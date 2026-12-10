@@ -1,9 +1,9 @@
 import {CheckmarkHeavyIcon, XMarkIcon} from "@navikt/aksel-icons";
-import {Box, Table, VStack} from "@navikt/ds-react";
+import {Box, VStack} from "@navikt/ds-react";
 import type {
     MigreringSimuleringKontrollResultatHendelseResponse
 } from "~/features/migrering/clients/hendelse-client.server";
-import  {OpplysningVerdi} from "~/features/migrering/components/OpplysningVerdi";
+import {OpplysningTypetVerdi} from "~/features/migrering/components/OpplysningVerdi";
 import {DataGrid} from "@navikt/ds-react/PREVIEW";
 import {useState} from "react";
 
@@ -61,14 +61,14 @@ export default function TilleggsinfoSimuleringKontrollResultat({data}: {
         {
             id: "dpSakVerdi",
             header: "DP-Sak verdi",
-            bodyCell: (row) => <OpplysningVerdi verdi={row.dpSakVerdi}/>,
+            bodyCell: (row) => <OpplysningTypetVerdi verdi={row.dpSakVerdi}/>,
             isSortable: false,
             width: {autoResizeOnce: true}
         },
         {
             id: "arenaVerdi",
             header: "Arena verdi",
-            bodyCell: (row) => <OpplysningVerdi verdi={row.arenaVerdi}/>,
+            bodyCell: (row) => <OpplysningTypetVerdi verdi={row.arenaVerdi}/>,
             isSortable: false,
             width: {autoResizeOnce: true}
         },
@@ -89,12 +89,12 @@ export default function TilleggsinfoSimuleringKontrollResultat({data}: {
              borderColor={"neutral-subtle"}
         >
             <VStack height="60vh">
-            <DataGrid columns={kolonner} data={sorterteRader} getRowId={(row) => row.uuid}>
-                <DataGrid.Table layout="fixed" sorting={{
-                    sortOrder,
-                    onSortOrderChange: setSortOrder,
-                }} />
-            </DataGrid>
+                <DataGrid columns={kolonner} data={sorterteRader} getRowId={(row) => row.uuid}>
+                    <DataGrid.Table layout="fixed" sorting={{
+                        sortOrder,
+                        onSortOrderChange: setSortOrder,
+                    }}/>
+                </DataGrid>
             </VStack>
         </Box>
 

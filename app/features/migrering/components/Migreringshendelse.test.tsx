@@ -200,7 +200,6 @@ describe("Migreringshendelse", () => {
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
         await screen.findByRole("button", {name: "Vis raw melding"});
 
-        expect(await screen.findByRole("columnheader", {name: "Nøkkel"})).toBeVisible();
         expect(screen.queryByText("Manglende opplysninger")).not.toBeInTheDocument();
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });

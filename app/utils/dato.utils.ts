@@ -1,5 +1,5 @@
 import {compareAsc, compareDesc, format, parse} from "date-fns";
-import { nb } from "date-fns/locale";
+import {nb} from "date-fns/locale";
 
 /**
  * Formaterer en dato-streng til norsk datoformat.
@@ -78,8 +78,18 @@ export function norsktDatoformat(date: Date | string | null | undefined): string
   return format(date, 'dd.MM.yyyy', { locale: nb });
 }
 
-export function norsktDatoformatMedTid(dato: Date | string): string {
+export function norsktDatoformatMedTid(dato: Date | string | null | undefined): string {
+  if (dato === null || dato === undefined) {
+    return '—';
+  }
   return format(dato, 'dd.MM.yyyy HH:mm:ss', { locale: nb });
+}
+
+export function norskÅrMånedformat(dato: Date | string | null | undefined): string {
+  if (dato === null || dato === undefined) {
+    return '—';
+  }
+  return format(dato, 'MM.yyyy', { locale: nb });
 }
 
 export function parseFaktaDato(dateString: string): Date;
