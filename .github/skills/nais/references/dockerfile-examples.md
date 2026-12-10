@@ -87,7 +87,7 @@ ENTRYPOINT ["/app/app"]
 ### Node.js
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:80265e4192caf38b64d2da7d99893efbddddd0d4d0c5b4ae320f8a086bc89873
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim
 ENV NODE_ENV=production
 ENV NPM_CONFIG_CACHE=/tmp
 WORKDIR /app
@@ -100,13 +100,13 @@ CMD ["server/dist/index.js"]
 ### Node.js with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-dev@sha256:68826a6f9e40446565767490fa1b41fef19964727226fdcb21b8196610063ff8 AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-dev AS builder
 WORKDIR /app
 COPY . /app
 RUN npm ci
 RUN npm run build
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:80265e4192caf38b64d2da7d99893efbddddd0d4d0c5b4ae320f8a086bc89873
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim
 WORKDIR /app
 COPY --from=builder /app /app
 CMD ["build/server.js"]
@@ -115,14 +115,14 @@ CMD ["build/server.js"]
 ### Python with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:1e75fa9456dd1ee63502f879f00a636b026f0b3f7a3e269246d1c2ba16a3e2e3 AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.12-dev AS builder
 WORKDIR /app
 RUN python3 -m venv venv
 ENV PATH=/app/venv/bin:$PATH
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:a3c06893ed264309b77e431fc257ab4e87b31101f49b31dbde0d6619b33835d6 AS runner
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.12 AS runner
 WORKDIR /app
 COPY src/ .
 COPY --from=builder /app/venv /app/venv
