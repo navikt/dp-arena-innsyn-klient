@@ -26,10 +26,8 @@ vi.mock("~/utils/logger.utils", () => ({
 
 const hendelse: components["schemas"]["MigreringHendelseResponse"] = {
     id: 42,
-    sakId: 123,
-    initiertAv: "syntetisk-ident",
-    hendelse: "MIGRERING_STARTET",
-    data: "Detaljinnhold",
+    hendelse: "migrering_startet",
+    meldingId: "melding-1",
     opprinnelse: "Intern",
     tidspunkt: "2026-11-11T12:00:00",
 };
