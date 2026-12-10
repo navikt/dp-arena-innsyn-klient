@@ -14,11 +14,11 @@ export default [
                 route(":migreringId", "features/migrering/MigreringDetaljerPage.tsx",)
             ] ),
         ]),
+        route("migrering/opplysningsprodusenter", "features/migrering/OpplysningsProdusenter.tsx"),
         route("api/internal", "features/api/index.ts", [
             route("isReady", "features/api/is-ready.ts"),
             route("isAlive", "features/api/is-alive.ts"),
             route("metrics", "features/api/metrics.ts")
-
         ])
     ]),
     route(

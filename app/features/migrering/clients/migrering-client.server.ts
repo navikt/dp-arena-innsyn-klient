@@ -5,6 +5,7 @@ import {getHeaders} from "~/utils/fetch.utils";
 import type {components} from "../../../../openapi/arena-migrering-typer";
 
 export type MigreringListeResponse = components["schemas"]["StartMigreringResponse"][];
+export type OpplysningProdusentResponse = components["schemas"]["OpplysningProdusentResponse"];
 
 export async function hentMigrering(request: Request, migreringId: string) {
     const onBehalfOfToken = await getSaksbehandlingOboToken(request);
@@ -59,4 +60,31 @@ export async function hentMigreringer(request: Request, sakId: string) {
     }
 
     return data as MigreringListeResponse;
+}
+
+export async function hentOpplysningsprodusenter(request: Request) {
+    const token = await getSaksbehandlingOboToken(request);
+    const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/opplysning-produsent", {
+        headers: getHeaders(token),
+        signal: request.signal,
+        cache: "no-store",
+    });
+
+    if (error) {
+        handleHttpProblem({
+            type: "about:blank",
+            title: "Kunne ikke hente opplysningsprodusenter",
+            status: response.status,
+        });
+    }
+
+    if (!response.ok) {
+        throw new Response("Kunne ikke hente opplysningsprodusenter", {status: response.status});
+    }
+
+    if (response.status !== 200 || !data) {
+        throw new Response("Ugyldig svar fra opplysningsprodusent-API", {status: 502});
+    }
+
+    return data as components["schemas"]["OpplysningProdusentResponse"][];
 }

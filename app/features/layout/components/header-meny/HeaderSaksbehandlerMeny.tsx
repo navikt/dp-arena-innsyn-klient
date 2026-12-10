@@ -1,8 +1,8 @@
-import { LeaveIcon } from "@navikt/aksel-icons";
-import { Dropdown, InternalHeader, Switch } from "@navikt/ds-react";
+import {LeaveIcon} from "@navikt/aksel-icons";
+import {Dropdown, InternalHeader, Switch} from "@navikt/ds-react";
 
-import { useSaksbehandler } from "~/hooks/useSaksbehandler";
-import type { ISaksbehandler } from "~/features/layout/clients/auth.server";
+import {useSaksbehandler} from "~/hooks/useSaksbehandler";
+import type {ISaksbehandler} from "~/features/layout/clients/auth.server";
 
 import styles from "./HeaderMeny.module.css";
 
@@ -32,6 +32,30 @@ export function HeaderSaksbehandlerMeny({ saksbehandler }: IProps) {
                 Skjul sensitive opplysninger (Best effort)
               </Switch>
             </Dropdown.Menu.List.Item>
+            <Dropdown.Menu.Divider/>
+            <Dropdown.Menu.GroupedList>
+              <Dropdown.Menu.GroupedList.Heading>
+                Innsyn
+              </Dropdown.Menu.GroupedList.Heading>
+              <Dropdown.Menu.GroupedList.Item as="a" href="/">
+                Saker
+              </Dropdown.Menu.GroupedList.Item>
+
+            </Dropdown.Menu.GroupedList>
+            <Dropdown.Menu.Divider/>
+            <Dropdown.Menu.Divider/>
+            <Dropdown.Menu.GroupedList>
+              <Dropdown.Menu.GroupedList.Heading>
+                Migrering
+              </Dropdown.Menu.GroupedList.Heading>
+              <Dropdown.Menu.GroupedList.Item as="a" href="/migrering/opplysningsprodusenter">
+                Opplysningsprodusenter
+              </Dropdown.Menu.GroupedList.Item>
+              <Dropdown.Menu.GroupedList.Item as="a" href="/migrering">
+                Migreringer
+              </Dropdown.Menu.GroupedList.Item>
+            </Dropdown.Menu.GroupedList>
+            <Dropdown.Menu.Divider/>
 
             <Dropdown.Menu.List.Item>
               <a href={"/oauth2/logout"} className={styles.loggUt}>
