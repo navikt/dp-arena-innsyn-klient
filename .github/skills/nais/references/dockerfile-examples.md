@@ -6,20 +6,20 @@ Examples for `instructions/docker.instructions.md`. The rules live in that file;
 
 ```dockerfile
 # ✅ Chainguard from Nav's registry
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:80265e4192caf38b64d2da7d99893efbddddd0d4d0c5b4ae320f8a086bc89873
 
 # ✅ Free Chainguard for Go and nginx
-FROM cgr.dev/chainguard/go:latest
-FROM cgr.dev/chainguard/static:latest
-FROM cgr.dev/chainguard/nginx:latest
+FROM cgr.dev/chainguard/go:latest@sha256:baae5de489700d3d30c6fb3e681c55f5720cfa44696f02f32b6a70bdecc37b97
+FROM cgr.dev/chainguard/static:latest@sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80
+FROM cgr.dev/chainguard/nginx:latest@sha256:faf8c04a996ab78cbdb2a94afbf5ab8c7c3eeaba04a250bf6cd32ddcc4576af5
 
 # ⚠️ Google distroless works, but Chainguard is preferred at Nav
-FROM gcr.io/distroless/java21-debian12:nonroot
-FROM gcr.io/distroless/static-debian12:nonroot
+FROM gcr.io/distroless/java21-debian12:nonroot@sha256:7e37784d94dccbf5ccb195c73b295f5ad00cd266512dfbac12eb9c3c28f8077d
+FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 
 # ❌ Avoid full OS images
-FROM ubuntu:22.04
+FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
 FROM openjdk:21
 ```
 
@@ -29,7 +29,7 @@ FROM openjdk:21
 ### JVM applications (build outside Dockerfile)
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
 ENV TZ="Europe/Oslo"
 COPY target/app.jar app.jar
 CMD ["-jar","app.jar"]
@@ -46,7 +46,7 @@ RUN gradle dependencies --no-daemon
 COPY src ./src
 RUN gradle shadowJar --no-daemon
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
 WORKDIR /app
 COPY --from=build /app/build/libs/*-all.jar app.jar
 CMD ["-jar", "app.jar"]
@@ -60,7 +60,7 @@ WORKDIR /app
 COPY . .
 RUN gradle bootJar --no-daemon
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 ENTRYPOINT ["java", "-jar", "app.jar"]
@@ -69,7 +69,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 ### Go
 
 ```dockerfile
-FROM cgr.dev/chainguard/go:latest AS builder
+FROM cgr.dev/chainguard/go:latest@sha256:baae5de489700d3d30c6fb3e681c55f5720cfa44696f02f32b6a70bdecc37b97 AS builder
 ENV GOOS=linux
 ENV CGO_ENABLED=0
 WORKDIR /src
@@ -78,7 +78,7 @@ RUN go mod download
 COPY . .
 RUN go build -a -installsuffix cgo -o /bin/app .
 
-FROM cgr.dev/chainguard/static:latest
+FROM cgr.dev/chainguard/static:latest@sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80
 WORKDIR /app
 COPY --from=builder /bin/app /app/app
 ENTRYPOINT ["/app/app"]
@@ -87,7 +87,7 @@ ENTRYPOINT ["/app/app"]
 ### Node.js
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:80265e4192caf38b64d2da7d99893efbddddd0d4d0c5b4ae320f8a086bc89873
 ENV NODE_ENV=production
 ENV NPM_CONFIG_CACHE=/tmp
 WORKDIR /app
@@ -100,13 +100,13 @@ CMD ["server/dist/index.js"]
 ### Node.js with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-dev AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-dev@sha256:68826a6f9e40446565767490fa1b41fef19964727226fdcb21b8196610063ff8 AS builder
 WORKDIR /app
 COPY . /app
 RUN npm ci
 RUN npm run build
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:80265e4192caf38b64d2da7d99893efbddddd0d4d0c5b4ae320f8a086bc89873
 WORKDIR /app
 COPY --from=builder /app /app
 CMD ["build/server.js"]
@@ -115,14 +115,14 @@ CMD ["build/server.js"]
 ### Python with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.12-dev AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:1e75fa9456dd1ee63502f879f00a636b026f0b3f7a3e269246d1c2ba16a3e2e3 AS builder
 WORKDIR /app
 RUN python3 -m venv venv
 ENV PATH=/app/venv/bin:$PATH
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.12 AS runner
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:a3c06893ed264309b77e431fc257ab4e87b31101f49b31dbde0d6619b33835d6 AS runner
 WORKDIR /app
 COPY src/ .
 COPY --from=builder /app/venv /app/venv
@@ -133,7 +133,7 @@ ENTRYPOINT ["python", "main.py"]
 ### Nginx
 
 ```dockerfile
-FROM cgr.dev/chainguard/node:latest-dev AS build
+FROM cgr.dev/chainguard/node:latest-dev@sha256:65428e284b17f48a339a47c966284b8be0cb905bda9e4fd10e39df62047510e9 AS build
 USER root
 WORKDIR /app
 COPY package*.json ./
@@ -141,7 +141,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM cgr.dev/chainguard/nginx AS production
+FROM cgr.dev/chainguard/nginx@sha256:faf8c04a996ab78cbdb2a94afbf5ab8c7c3eeaba04a250bf6cd32ddcc4576af5 AS production
 COPY --from=build /app/build /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080

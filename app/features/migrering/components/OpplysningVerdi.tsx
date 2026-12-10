@@ -1,6 +1,8 @@
 import {BodyShort, Tag} from "@navikt/ds-react";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
 import {formaterTilNok} from "~/utils/tekst.utils";
+import InntektVerdi from "~/features/migrering/components/InntektVerdi";
+import type {InntektVerdiResponse} from "~/features/migrering/clients/hendelse-client.server";
 
 
 export function OpplysningTypetVerdi({verdi}: { verdi: any }) {
@@ -14,6 +16,8 @@ export function OpplysningTypetVerdi({verdi}: { verdi: any }) {
         return formaterTilNorskDato(verdi.verdi, false);
     } else if (verdi.datatype === "penger") {
         return formaterTilNok(verdi.verdi);
+    } else if (verdi.datatype === "inntekt") {
+        return <InntektVerdi verdi={verdi.verdi as InntektVerdiResponse}/>;
     } else {
         return <BodyShort>{verdi.verdi}</BodyShort>;
     }

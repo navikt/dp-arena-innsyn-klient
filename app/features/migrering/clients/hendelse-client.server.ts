@@ -10,6 +10,7 @@ export type MigreringSimuleringKontrollResultatHendelseResponse = components["sc
 export type BehandlingOpprettetHendelseResponse = components["schemas"]["BehandlingOpprettetHendelseResponse"];
 export type ForslagTilBehandlingsresultatHendelseResponse = components["schemas"]["ForslagTilBehandlingsresultatHendelseResponse"];
 export type TypetOpplysningVerdiResponse = components["schemas"]["TypetOpplysningVerdi"];
+export type InntektVerdiResponse = components["schemas"]["InntektVerdi"];
 
 
 export async function hentHendelse(request: Request, hendelseId: number) {
