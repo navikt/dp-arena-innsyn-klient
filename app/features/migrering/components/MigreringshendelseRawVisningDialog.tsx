@@ -1,5 +1,7 @@
-import {useRef} from "react";
+import {useEffect, useRef} from "react";
 import {Button, HStack, Modal, CopyButton, Box} from "@navikt/ds-react";
+import {useFetcher} from "react-router";
+import type {loader} from "~/features/migrering/melding";
 
 export function lesHendelsesdata(tekst: string) {
     let data: unknown;
@@ -20,8 +22,18 @@ export function lesHendelsesdata(tekst: string) {
 }
 
 export function MigreringshendelseRawVisningDialog({tekst}: {tekst: string}) {
-
+    const fetcher = useFetcher<typeof loader>();
     const ref = useRef<HTMLDialogElement>(null);
+
+    function hentJson() {
+        if (tekst !== undefined) {
+            void fetcher.load(`/api/migrering/melding/${tekst}`);
+        }
+    }
+
+    useEffect(() => {
+        hentJson();
+    }, [tekst]);
 
     return (
         <HStack justify={"end"}>
@@ -30,13 +42,13 @@ export function MigreringshendelseRawVisningDialog({tekst}: {tekst: string}) {
 
             <Modal ref={ref} header={{heading: "Raw melding"}} size={"medium"} width={"100%"}>
                 <Modal.Body>
-                    <CopyButton copyText={tekst} text={"Kopier melding"} activeText={"Kopiert!"} />
+                    <CopyButton copyText={JSON.stringify(fetcher.data?.melding, null, 2)} text={"Kopier melding"} activeText={"Kopiert!"} />
                     <Box padding={"space-32"} background={"neutral-moderate"} borderRadius={"12"} borderWidth={"1"} borderColor={"neutral-subtle"} as={"pre"}  style={{
                         whiteSpace: "pre-wrap",
                         fontSize: "0.75rem",
                         fontFamily: "monospace",
                     }}>
-                        {tekst}
+                        {JSON.stringify(fetcher.data?.melding, null, 2)}
                     </Box>
 
 

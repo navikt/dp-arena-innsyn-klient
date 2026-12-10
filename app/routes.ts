@@ -26,5 +26,6 @@ export default [
         "features/migrering/oppdateringer.ts",
     ),
     route("api/migrering/hendelse/:hendelseId", "features/migrering/hendelse.ts"),
+    route("api/migrering/melding/:meldingId", "features/migrering/melding.ts"),
 
 ] satisfies RouteConfig;

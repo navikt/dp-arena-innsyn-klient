@@ -94,7 +94,7 @@ export default function MigreringList() {
 
 
                                                             >
-                                                                {migrering.status}
+                                                                {migrering.status?.toLocaleUpperCase( )}
                                                             </Tag>
                                                             </Box>
                                                         </VStack>

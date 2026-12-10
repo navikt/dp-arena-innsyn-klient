@@ -17,7 +17,6 @@ export async function loader({request, params}: LoaderFunctionArgs) {
         if (!(error instanceof Response)) {
             throw error;
         }
-
         const feilmeldinger: Partial<Record<number, string>> = {
             400: "Ugyldig hendelses-ID.",
             401: "Du må logge inn på nytt for å hente hendelsen.",

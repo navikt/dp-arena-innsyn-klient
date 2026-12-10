@@ -5,6 +5,13 @@ import {getHeaders} from "~/utils/fetch.utils";
 import type {components} from "../../../../openapi/arena-migrering-typer";
 
 export type MigreringHendelseResponse = components["schemas"]["MigreringHendelseResponse"];
+export type MigreringSimuleringResultatHendelseResponse = components["schemas"]["MigreringSimuleringResultatHendelseResponse"];
+export type MigreringSimuleringKontrollResultatHendelseResponse = components["schemas"]["MigreringSimuleringKontrollResultatHendelseResponse"];
+export type BehandlingOpprettetHendelseResponse = components["schemas"]["BehandlingOpprettetHendelseResponse"];
+export type ForslagTilBehandlingsresultatHendelseResponse = components["schemas"]["ForslagTilBehandlingsresultatHendelseResponse"];
+export type TypetOpplysningVerdiResponse = components["schemas"]["TypetOpplysningVerdi"];
+export type InntektVerdiResponse = components["schemas"]["InntektVerdi"];
+
 
 export async function hentHendelse(request: Request, hendelseId: number) {
     const token = await getSaksbehandlingOboToken(request);
