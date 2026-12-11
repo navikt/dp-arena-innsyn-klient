@@ -399,6 +399,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/arena/migrering/sak/{sakId}/utvalg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sjekker om en sak kan migreres.
+         * @description Sjekker om en sak kan migreres, og returnerer migreringstidspunkt.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sakId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Utvalget ble funnet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MigreringsutvalgResponse"];
+                    };
+                };
+                /** @description Manglende eller ugyldig autentisering */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Ingen tilgang til personen */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/arena/migrering/sak/utvalg": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Henter saker som kan migreres.
+         * @description Henter saker som kan migreres.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Migreringsutvalget ble funnet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MigreringsutvalgResponse"][];
+                    };
+                };
+                /** @description Manglende eller ugyldig autentisering */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Ingen tilgang til personen */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/arena/migrering/opplysning-produsent": {
         parameters: {
             query?: never;
@@ -753,6 +867,12 @@ export interface components {
             opprettetTidspunkt?: string;
             /** @enum {string} */
             status?: "STARTET" | "BEKREFTET" | "AVBRUTT" | "UKJENT";
+        };
+        MigreringsutvalgResponse: {
+            sakId: number;
+            kanMigreres: boolean;
+            /** Format: date */
+            migreringsTidspunkt?: string;
         };
         OpplysningProdusentResponse: {
             /** Format: uuid */

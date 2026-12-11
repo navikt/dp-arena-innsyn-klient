@@ -6,6 +6,7 @@ import type {components} from "../../../../openapi/arena-migrering-typer";
 
 export type MigreringListeResponse = components["schemas"]["StartMigreringResponse"][];
 export type OpplysningProdusentResponse = components["schemas"]["OpplysningProdusentResponse"];
+export type MigreringsutvalgResponse = components["schemas"]["MigreringsutvalgResponse"];
 
 export async function hentMigrering(request: Request, migreringId: string) {
     const onBehalfOfToken = await getSaksbehandlingOboToken(request);
@@ -87,4 +88,32 @@ export async function hentOpplysningsprodusenter(request: Request) {
     }
 
     return data as components["schemas"]["OpplysningProdusentResponse"][];
+}
+
+export async function hentMigreringsutvalg(request: Request, sakId: string) {
+    const token = await getSaksbehandlingOboToken(request);
+    const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/sak/{sakId}/utvalg", {
+        headers: getHeaders(token),
+        params: {path: {sakId}},
+        signal: request.signal,
+        cache: "no-store",
+    });
+
+    if (error) {
+        handleHttpProblem({
+            type: "about:blank",
+            title: "Kunne ikke hente migreringsutvalg",
+            status: response.status,
+        });
+    }
+
+    if (!response.ok) {
+        throw new Response("Kunne ikke hente migreringsutvalg", {status: response.status});
+    }
+
+    if (response.status !== 200 || !data) {
+        throw new Response("Ugyldig svar fra migreringsutvalg-API", {status: 502});
+    }
+
+    return data as MigreringsutvalgResponse;
 }
