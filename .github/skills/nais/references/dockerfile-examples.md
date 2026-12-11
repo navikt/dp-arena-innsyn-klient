@@ -6,7 +6,7 @@ Examples for `instructions/docker.instructions.md`. The rules live in that file;
 
 ```dockerfile
 # ✅ Chainguard from Nav's registry
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:e589a483badf707271f05ca510a88a5f5287a4cd4fc79301b268bbc563b20f44
 FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:cea0a51848bb682ef918aa4ae2983dd5244a8616149e4795f087a73618485db8
 
 # ✅ Free Chainguard for Go and nginx
@@ -29,7 +29,7 @@ FROM openjdk:21
 ### JVM applications (build outside Dockerfile)
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:e589a483badf707271f05ca510a88a5f5287a4cd4fc79301b268bbc563b20f44
 ENV TZ="Europe/Oslo"
 COPY target/app.jar app.jar
 CMD ["-jar","app.jar"]
@@ -46,7 +46,7 @@ RUN gradle dependencies --no-daemon
 COPY src ./src
 RUN gradle shadowJar --no-daemon
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:e589a483badf707271f05ca510a88a5f5287a4cd4fc79301b268bbc563b20f44
 WORKDIR /app
 COPY --from=build /app/build/libs/*-all.jar app.jar
 CMD ["-jar", "app.jar"]
@@ -60,7 +60,7 @@ WORKDIR /app
 COPY . .
 RUN gradle bootJar --no-daemon
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:be36c953ca729a00d0633ef9e6f1cbd90e16c486259a9fd0eac016bd8d1b068d
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:e589a483badf707271f05ca510a88a5f5287a4cd4fc79301b268bbc563b20f44
 WORKDIR /app
 COPY --from=build /app/build/libs/*.jar app.jar
 ENTRYPOINT ["java", "-jar", "app.jar"]
