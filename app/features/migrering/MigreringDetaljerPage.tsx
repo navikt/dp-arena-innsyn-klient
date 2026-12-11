@@ -1,4 +1,4 @@
-import {Accordion, Box, Detail, Heading, HGrid, Label, Page, Tag, Tooltip, VStack} from "@navikt/ds-react";
+import {Accordion, Box, Detail, Heading, HGrid, Label, Page, VStack} from "@navikt/ds-react";
 import {type ActionFunctionArgs, useLoaderData} from "react-router";
 import {handleActions} from "~/features/handle-actions";
 import {useMigreringshendelser} from "~/features/migrering/use-migreringshendelser";
@@ -6,6 +6,7 @@ import {Migreringshendelse} from "~/features/migrering/components/Migreringshend
 import {formaterTilNorskDato} from "~/utils/dato.utils";
 import invariant from "tiny-invariant";
 import {hentMigrering} from "~/features/migrering/clients/migrering-client.server";
+import MigreringStatusTag from "~/features/migrering/components/MigreringStatusTag";
 
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -25,18 +26,12 @@ export async function loader({params, request}: ActionFunctionArgs) {
 export default function MigreringDetaljerPage() {
 
     const {migrering} = useLoaderData<typeof loader>();
-
-
     const {connected, hendelser, feil} = useMigreringshendelser(migrering.migreringId);
-
-    const status = hendelser.length > 0 ? hendelser[hendelser.length - 1].hendelse : migrering.status
-
 
     return (
         <Page.Block className={"card p-4"}>
             <VStack gap={"space-16"}>
                 detaljer
-                {/*{migreringResponse && (*/}
                 <Box background={"neutral-soft"}
                      borderColor="brand-blue"
                      padding="space-16"
@@ -69,20 +64,10 @@ export default function MigreringDetaljerPage() {
                         </VStack>
                         <VStack gap={"space-4"} align={"start"}>
                             <Label>Status</Label>
-                            <Tag
-                                // key={sak.sakId}
-                                size={"small"}
-                                variant={"moderate"}
-                                data-color={migrering.status?.endsWith("AVBRUTT") ? "danger" : "success"}
-                                // className={"whitespace-nowrap overflow-hidden text-ellipsis max-w-75 content-center inline-block"}
-                            >
-                                {status?.toLocaleUpperCase()}
-                            </Tag>
+                            <MigreringStatusTag status={migrering.status}/>
                         </VStack>
                     </HGrid>
                 </Box>
-                {/*)}*/}
-                {/*{migreringId && (*/}
                 <Box as="section" aria-label="Hendelser" background={"neutral-soft"}
                      borderColor="brand-blue"
                      padding="space-16"

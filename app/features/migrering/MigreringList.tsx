@@ -7,6 +7,7 @@ import {AnimatePresence, motion} from "motion/react";
 import {handleActions} from "~/features/handle-actions";
 import {hentMigreringer} from "~/features/migrering/clients/migrering-client.server";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
+import MigreringStatusTag from "~/features/migrering/components/MigreringStatusTag";
 
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -84,18 +85,7 @@ export default function MigreringList() {
                                                                 }
                                                             </HStack>
                                                             <Box>
-
-                                                            <Tag
-                                                                // key={sak.sakId}
-                                                                size={"small"}
-                                                                variant={"moderate"}
-                                                                data-color={migrering.status?.endsWith("AVBRUTT") ? "danger" : "success"}
-                                                                className={"whitespace-nowrap overflow-hidden text-ellipsis max-w-75 content-center inline-block"}
-
-
-                                                            >
-                                                                {migrering.status?.toLocaleUpperCase( )}
-                                                            </Tag>
+                                                                <MigreringStatusTag status={migrering.status}/>
                                                             </Box>
                                                         </VStack>
                                                     </LinkCard.Title>
