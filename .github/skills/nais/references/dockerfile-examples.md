@@ -115,14 +115,14 @@ CMD ["build/server.js"]
 ### Python with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.12-dev@sha256:bfa4051faa5dca401bbc53616c5d6cfe6ab054fd46625a194029fb4b7938043f AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:aa27cd91011cf1534236f7b96d8a97979be35bdd664cfd0161a0e8264a112266 AS builder
 WORKDIR /app
 RUN python3 -m venv venv
 ENV PATH=/app/venv/bin:$PATH
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.12@sha256:226a213d947f92cefc255bf74980bb6ce25f781d7794859a790e936beac6e171 AS runner
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:2955e1178cc6ed9f004e5ad765f8c65f3e43769ec6504e88aad8ae3180ae611b AS runner
 WORKDIR /app
 COPY src/ .
 COPY --from=builder /app/venv /app/venv
