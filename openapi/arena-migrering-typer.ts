@@ -751,7 +751,8 @@ export interface components {
             migreringsTidspunkt?: string;
             /** Format: date-time */
             opprettetTidspunkt?: string;
-            status?: string;
+            /** @enum {string} */
+            status?: "STARTET" | "BEKREFTET" | "AVBRUTT" | "UKJENT";
         };
         OpplysningProdusentResponse: {
             /** Format: uuid */

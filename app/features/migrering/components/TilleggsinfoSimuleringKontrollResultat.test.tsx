@@ -2,8 +2,13 @@
 
 import {cleanup, fireEvent, render, screen, within} from "@testing-library/react";
 import {afterEach, describe, expect, it} from "vitest";
-import type {MigreringSimuleringKontrollResultatHendelseResponse} from "~/features/migrering/clients/hendelse-client.server";
-import TilleggsinfoSimuleringKontrollResultat from "~/features/migrering/components/TilleggsinfoSimuleringKontrollResultat";
+import {SaksbehandlerContext} from "~/features/layout/context/saksbehandler-context";
+import type {
+    MigreringSimuleringKontrollResultatHendelseResponse
+} from "~/features/migrering/clients/hendelse-client.server";
+import TilleggsinfoSimuleringKontrollResultat
+    from "~/features/migrering/components/TilleggsinfoSimuleringKontrollResultat";
+import React from "react";
 
 const data: MigreringSimuleringKontrollResultatHendelseResponse = {
     id: 1,
@@ -12,12 +17,40 @@ const data: MigreringSimuleringKontrollResultatHendelseResponse = {
     tidspunkt: "2026-12-03T09:00:00",
     opprinnelse: "Intern",
     ok: [
-        {uuid: "1", navn: "Zulu", ok: true, dpSakVerdi: 1, arenaVerdi: 1},
-        {uuid: "2", navn: "Beta", ok: true, dpSakVerdi: 2, arenaVerdi: 2},
+        {
+            uuid: "1",
+            navn: "Zulu",
+            ok: true,
+            datatype: "heltall",
+            dpSakVerdi: {datatype: "heltall", verdi: 1},
+            arenaVerdi: {datatype: "heltall", verdi: 1}
+        },
+        {
+            uuid: "2",
+            navn: "Beta",
+            ok: true,
+            datatype: "heltall",
+            dpSakVerdi: {datatype: "heltall", verdi: 2},
+            arenaVerdi: {datatype: "heltall", verdi: 2}
+        },
     ],
     feilet: [
-        {uuid: "3", navn: "Charlie", ok: false, dpSakVerdi: 3, arenaVerdi: 3},
-        {uuid: "4", navn: "Alfa", ok: false, dpSakVerdi: 4, arenaVerdi: 4},
+        {
+            uuid: "3",
+            navn: "Charlie",
+            ok: false,
+            datatype: "heltall",
+            dpSakVerdi: {datatype: "heltall", verdi: 3},
+            arenaVerdi: {datatype: "heltall", verdi: 3}
+        },
+        {
+            uuid: "4",
+            navn: "Alfa",
+            ok: false,
+            datatype: "heltall",
+            dpSakVerdi: {datatype: "heltall", verdi: 4},
+            arenaVerdi: {datatype: "heltall", verdi: 4}
+        },
     ],
 };
 
@@ -29,9 +62,32 @@ function radenesNavn() {
     );
 }
 
+function renderMedSaksbehandlerContext(component: React.ReactNode) {
+    return render(
+        <SaksbehandlerContext.Provider
+            value={{
+                aktivtOppgaveSok: "",
+                setAktivtOppgaveSok: () => {
+                },
+                skjulSensitiveOpplysninger: false,
+                setSkjulSensitiveOpplysninger: () => {
+                },
+                tema: "light",
+                setTema: () => {
+                },
+            }}
+        >
+            {component}
+        </SaksbehandlerContext.Provider>
+    );
+}
+
 describe("TilleggsinfoSimuleringKontrollResultat", () => {
     it("sorterer navn stigende og synkende og gjenoppretter opprinnelig rekkefolge", () => {
-        render(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
+        renderMedSaksbehandlerContext(
+            <TilleggsinfoSimuleringKontrollResultat data={data}/>
+        );
+
         const knapp = screen.getByRole("button", {name: "Navn"});
 
         fireEvent.click(knapp);
@@ -47,7 +103,7 @@ describe("TilleggsinfoSimuleringKontrollResultat", () => {
     });
 
     it("sorterer boolsk status i begge retninger", () => {
-        render(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
+        renderMedSaksbehandlerContext(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
         const knapp = screen.getByRole("button", {name: "Ok"});
 
         fireEvent.click(knapp);
@@ -58,7 +114,7 @@ describe("TilleggsinfoSimuleringKontrollResultat", () => {
     });
 
     it("sorterer pa flere kolonner ved Shift-klikk", () => {
-        render(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
+        renderMedSaksbehandlerContext(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
 
         fireEvent.click(screen.getByRole("button", {name: "Ok"}));
         fireEvent.click(screen.getByRole("button", {name: "Navn"}), {shiftKey: true});
@@ -66,13 +122,35 @@ describe("TilleggsinfoSimuleringKontrollResultat", () => {
     });
 
     it("bruker gjeldende sortering nar data oppdateres", () => {
-        const {rerender} = render(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
+        const {rerender} = renderMedSaksbehandlerContext(<TilleggsinfoSimuleringKontrollResultat data={data}/>);
         fireEvent.click(screen.getByRole("button", {name: "Navn"}));
 
-        rerender(<TilleggsinfoSimuleringKontrollResultat data={{
-            ...data,
-            ok: [{uuid: "5", navn: "Delta", ok: true}],
-        }}/>);
+        rerender(
+            <SaksbehandlerContext.Provider
+                value={{
+                    aktivtOppgaveSok: "",
+                    setAktivtOppgaveSok: () => {
+                    },
+                    skjulSensitiveOpplysninger: false,
+                    setSkjulSensitiveOpplysninger: () => {
+                    },
+                    tema: "light",
+                    setTema: () => {
+                    },
+                }}
+            >
+                <TilleggsinfoSimuleringKontrollResultat data={{
+                    ...data,
+                    ok: [{
+                        uuid: "5",
+                        navn: "Delta",
+                        ok: true,
+                        datatype: "heltall",
+                        dpSakVerdi: {datatype: "heltall", verdi: 5},
+                        arenaVerdi: {datatype: "heltall", verdi: 5}
+                    }],
+                }}/>
+            </SaksbehandlerContext.Provider>);
         expect(radenesNavn()).toEqual(["Alfa", "Charlie", "Delta"]);
         expect(data.ok?.map((rad) => rad.navn)).toEqual(["Zulu", "Beta"]);
     });
