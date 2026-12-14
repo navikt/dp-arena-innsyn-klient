@@ -87,7 +87,7 @@ ENTRYPOINT ["/app/app"]
 ### Node.js
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim@sha256:b36f376179f65567c89fbe21eefdb4e076fb3f83820d6a96c6bc1f18cd9e7da5
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim@sha256:35a63857cb7d526405c2bfb26e8e3227f0b24f53defba7f911b273941a3062aa
 ENV NODE_ENV=production
 ENV NPM_CONFIG_CACHE=/tmp
 WORKDIR /app
@@ -106,7 +106,7 @@ COPY . /app
 RUN npm ci
 RUN npm run build
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim@sha256:b36f376179f65567c89fbe21eefdb4e076fb3f83820d6a96c6bc1f18cd9e7da5
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:22-slim@sha256:35a63857cb7d526405c2bfb26e8e3227f0b24f53defba7f911b273941a3062aa
 WORKDIR /app
 COPY --from=builder /app /app
 CMD ["build/server.js"]
