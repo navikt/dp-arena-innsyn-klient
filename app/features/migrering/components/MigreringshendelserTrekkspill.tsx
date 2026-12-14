@@ -7,10 +7,11 @@ export default function MigreringshendelserTrekkspill({migreringId}: { migrering
     const {connected, hendelser, feil} = useMigreringshendelser(migreringId);
     return (
         <Box as="section" aria-label="Hendelser" background={"neutral-soft"}
-             borderColor="brand-blue"
+             borderColor="neutral-subtle"
              padding="space-16"
-             borderWidth="2"
+             borderWidth="1"
              borderRadius="12">
+
             <Heading size="small" level="3">
                 Status
             </Heading>
@@ -28,6 +29,7 @@ export default function MigreringshendelserTrekkspill({migreringId}: { migrering
                     ))}
                 </Accordion>
             )}
-        </Box>
+
+         </Box>
     );
 }

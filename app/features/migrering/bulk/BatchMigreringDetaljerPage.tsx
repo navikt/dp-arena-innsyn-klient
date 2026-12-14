@@ -4,7 +4,7 @@ import {
 } from "~/features/migrering/clients/migrering-client.server";
 import {type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams} from "react-router";
 import {useEffect, useEffectEvent, useState} from "react";
-import {BodyShort, Box, Chips, HStack, Link, ProgressBar, VStack} from "@navikt/ds-react";
+import {BodyShort, Box, Chips, HStack, Label, Link, ProgressBar, Tag, VStack} from "@navikt/ds-react";
 import {DataGrid} from "@navikt/ds-react/PREVIEW";
 import invariant from "tiny-invariant";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
@@ -54,57 +54,78 @@ export default function BatchMigreringList() {
              borderColor={"neutral-subtle"}
         >
             <VStack gap={"space-32"} padding={"space-16"}>
-                <VStack gap={"space-6"}>
-                    <HStack gap={"space-16"} align={"center"} justify={"end"}>
-                        <Chips size="medium">
-                            <Chips.Toggle
-                                checkmark={false}
-                                selected={valgStatus === "STARTET"}
-                                onClick={() => {
-                                    setValgStatus("STARTET")
-                                    setSearchParams({status: "STARTET"})
-                                }}
-                                data-color={"info"}
-                            >
-                                {`STARTET (${migreringer.filter(({status}) => status === "STARTET").length})`}
-                            </Chips.Toggle>
-                            <Chips.Toggle
-                                checkmark={false}
-                                selected={valgStatus === "BEKREFTET"}
-                                onClick={() => {
-                                    setValgStatus("BEKREFTET")
-                                    setSearchParams({status: "BEKREFTET"})
-                                }}
-                                data-color={"success"}
-                            >
-                                {`BEKREFTET (${migreringer.filter(({status}) => status === "BEKREFTET").length})`}
-                            </Chips.Toggle>
+                <VStack gap={"space-12"}>
+                    <HStack gap={"space-16"} align={"end"} justify={"space-between"}>
+                        <HStack gap={"space-8"} >
+                            <Label>Initiert av:</Label>
+                            <BodyShort>{migreringer[0]?.initiertAv ?? "-"}</BodyShort>
+                            {migreringer[0]?.simulering &&
+                                <Box  paddingInline="space-12">
+                                    <Tag
+                                        size={"small"}
+                                        variant={"moderate"}
+                                        data-color={"warning"}
+                                    >
+                                        Simulering
+                                    </Tag>
+                                </Box>
+                            }
+                        </HStack>
+                        <HStack gap={"space-16"} align={"center"} justify={"end"}>
+                            <Chips size="medium">
+                                <Chips.Toggle
+                                    checkmark={false}
+                                    selected={valgStatus === "STARTET"}
+                                    onClick={() => {
+                                        setValgStatus("STARTET")
+                                        setSearchParams({status: "STARTET"})
+                                    }}
+                                    data-color={"info"}
+                                >
+                                    {`STARTET (${migreringer.filter(({status}) => status === "STARTET").length})`}
+                                </Chips.Toggle>
+                                <Chips.Toggle
+                                    checkmark={false}
+                                    selected={valgStatus === "BEKREFTET"}
+                                    onClick={() => {
+                                        setValgStatus("BEKREFTET")
+                                        setSearchParams({status: "BEKREFTET"})
+                                    }}
+                                    data-color={"success"}
+                                >
+                                    {`BEKREFTET (${migreringer.filter(({status}) => status === "BEKREFTET").length})`}
+                                </Chips.Toggle>
 
-                            <Chips.Toggle
-                                checkmark={false}
-                                selected={valgStatus === "AVBRUTT"}
-                                onClick={() => {
-                                    setValgStatus("AVBRUTT")
-                                    setSearchParams({status: "AVBRUTT"})
-                                }}
-                                data-color={"danger"}
-                            >
-                                {`AVBRUTT (${migreringer.filter(({status}) => status === "AVBRUTT").length})`}
-                            </Chips.Toggle>
-                            <Chips.Toggle
-                                checkmark={false}
-                                selected={valgStatus === undefined}
-                                onClick={() => {
-                                    setValgStatus(undefined)
-                                    setSearchParams({})
-                                }}
-                                data-color={"neutral"}
-                            >
-                                {`ALLE (${migreringer.length})`}
-                            </Chips.Toggle>
-                        </Chips>
+                                <Chips.Toggle
+                                    checkmark={false}
+                                    selected={valgStatus === "AVBRUTT"}
+                                    onClick={() => {
+                                        setValgStatus("AVBRUTT")
+                                        setSearchParams({status: "AVBRUTT"})
+                                    }}
+                                    data-color={"danger"}
+                                >
+                                    {`AVBRUTT (${migreringer.filter(({status}) => status === "AVBRUTT").length})`}
+                                </Chips.Toggle>
+                                <Chips.Toggle
+                                    checkmark={false}
+                                    selected={valgStatus === undefined}
+                                    onClick={() => {
+                                        setValgStatus(undefined)
+                                        setSearchParams({})
+                                    }}
+                                    data-color={"neutral"}
+                                >
+                                    {`ALLE (${migreringer.length})`}
+                                </Chips.Toggle>
+                            </Chips>
+                        </HStack>
                     </HStack>
+
                     <ProgressBar size={"small"} value={fremdrift} aria-labelledby="loading"/>
+                    <VStack align={"end"}  gap={"space-0"}>
+                        <BodyShort size={"small"}>Fremdrift: {fremdrift.toFixed(0)}%</BodyShort>
+                    </VStack>
                 </VStack>
                 <VStack height="60vh">
                     <DataGrid columns={kolonner}
@@ -113,12 +134,18 @@ export default function BatchMigreringList() {
 
                     >
                         <DataGrid.Table<typeof migreringer[number]> layout="fixed"
-                                        loadingContent={{variant: "content", content: "Laster data..."}}
-                                        detailsPanel={{
-                                            getContent: (row) => (
-                                               <MigreringshendelserTrekkspill migreringId={row.migreringId}/>
-                                            ),
-                                        }}
+                                                                    loadingContent={{
+                                                                        variant: "content",
+                                                                        content: "Laster data..."
+                                                                    }}
+                                                                    detailsPanel={{
+                                                                        getContent: (row) => (
+                                                                            <Box margin={"space-16"}>
+                                                                                <MigreringshendelserTrekkspill
+                                                                                    migreringId={row.migreringId}/>
+                                                                            </Box>
+                                                                        ),
+                                                                    }}
 
                         />
                     </DataGrid>
