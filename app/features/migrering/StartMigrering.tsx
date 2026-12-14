@@ -1,40 +1,27 @@
-import {Box, Button, Checkbox, DatePicker, HStack, Label, Link, useDatepicker, VStack} from "@navikt/ds-react";
+import {BodyShort, Box, Button, Checkbox, HStack, Label, Link, VStack} from "@navikt/ds-react";
 import {Form} from "react-router";
-import {format} from "date-fns";
 import {useForm} from "@rvf/react-router";
 import {validerStartMigrering} from "~/utils/validering.util";
 import type {components} from "../../../openapi/arena-sak-innsyn-typer";
+import type {MigreringsutvalgResponse} from "~/features/migrering/clients/migrering-client.server";
+import {formaterTilNorskDato} from "~/utils/dato.utils";
 
 
-export default function StartMigrering({sakId, person}: {
+export default function StartMigrering({sakId, person, migreringsutvalg}: {
     sakId: string,
     person: components["schemas"]["ArenaPersonResponse"]
+    migreringsutvalg: MigreringsutvalgResponse
 }) {
-    // const actionData = useActionData<typeof action>();
-    // const {sakId} = useLoaderData<typeof loader>();
-    // const migreringResponse = actionData && "migreringId" in actionData
-    //     ? actionData
-    //     : undefined;
-    // const migreringId = migreringResponse?.migreringId;
-
-    // const erMigrert = migreringResponse !== undefined;
-
-    // const {connected, hendelser, feil} = useMigreringshendelser(migreringResponse?.migreringId);
 
     const startMigreringForm = useForm({
         schema: validerStartMigrering(),
         method: "post",
         defaultValues: {
             simulering: undefined,
-            migreringsTidspunkt: new Date().toISOString().substring(0, 10)
+            migreringsTidspunkt: migreringsutvalg.migreringsTidspunkt
         },
     });
 
-    const {datepickerProps, inputProps, selectedDay} = useDatepicker({
-        defaultSelected: new Date(),
-        fromDate: new Date(),
-        allowTwoDigitYear: false,
-    });
 
     return (
         <VStack padding={"space-16"}>
@@ -43,7 +30,7 @@ export default function StartMigrering({sakId, person}: {
                 <input
                     type="hidden"
                     name="migreringsTidspunkt"
-                    value={selectedDay ? format(selectedDay, "yyyy-MM-dd") : ""}
+                    value={migreringsutvalg.migreringsTidspunkt}
                 />
                 <Box background={"neutral-soft"}
                      borderColor="brand-blue"
@@ -51,7 +38,7 @@ export default function StartMigrering({sakId, person}: {
                      borderWidth="2"
                      borderRadius="12">
                     <HStack gap={"space-32"} justify={"space-between"} align={"center"} paddingInline={"space-12"}>
-                        <HStack gap={"space-32"} align={"center"}>
+                        <HStack align={"center"}>
                             <Box borderWidth={"0 1 0 0"} paddingInline="space-16">
 
                                 <HStack gap={"space-8"} align={"center"}>
@@ -59,26 +46,27 @@ export default function StartMigrering({sakId, person}: {
                                     <Link href={`/person/${person.personId}/saker/${sakId}`}>{sakId}</Link>
                                 </HStack>
                             </Box>
-                            <HStack gap={"space-12"} align={"center"}>
 
+                            <Box borderWidth={"0 1 0 0"} paddingInline="space-16">
+                                <HStack gap={"space-12"} align={"center"}>
+                                    <Label>Migreringstidspunkt:</Label>
+                                    <BodyShort>
+                                        {formaterTilNorskDato(migreringsutvalg.migreringsTidspunkt, false)}
+                                    </BodyShort>
+                                </HStack>
+                            </Box>
+                            <Box  paddingInline="space-16">
                                 <Checkbox name="simulering" value="true" defaultChecked={true}>
                                     Simuler migrering
                                 </Checkbox>
-                                <DatePicker {...datepickerProps} >
-                                    <DatePicker.Input
-                                        {...inputProps}
-                                        label="Migrerings tidspunkt"
-                                        error={startMigreringForm.error("migreringsTidspunkt")}
-                                        description="Format: dd.mm.åååå"
-                                        hideLabel
-                                        size={'small'}
-                                    />
-                                </DatePicker>
-                            </HStack>
+                            </Box>
                         </HStack>
                         <Button type="submit" loading={startMigreringForm.formState.submitStatus === 'submitting'}
-                                size={"small"}>Start
-                            migrering</Button>
+                                size={"small"}
+                                disabled={!migreringsutvalg.kanMigreres}
+                        >
+                            Start migrering
+                        </Button>
                     </HStack>
                 </Box>
             </Form>
