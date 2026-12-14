@@ -133,7 +133,7 @@ ENTRYPOINT ["python", "main.py"]
 ### Nginx
 
 ```dockerfile
-FROM cgr.dev/chainguard/node:latest-dev@sha256:50cc8cce65b1b573dfeb522f653fcc0838ccf91c9ff80ae8dac58e451cde48a9 AS build
+FROM cgr.dev/chainguard/node:latest-dev@sha256:bba4022cf28bf11aba10a9eba3c75a19ecfa1409fd564bba53dbdf7887cd693d AS build
 USER root
 WORKDIR /app
 COPY package*.json ./
