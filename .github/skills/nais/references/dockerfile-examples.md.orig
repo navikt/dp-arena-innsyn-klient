@@ -38,7 +38,7 @@ CMD ["-jar","app.jar"]
 ### JVM with build in Dockerfile (Kotlin/Java)
 
 ```dockerfile
-FROM gradle:8-jdk21@sha256:0e135e8bed414358490af1b62ebc251d9608e8824798e40118cbc47f0f3dc016 AS build
+FROM gradle:8-jdk21@sha256:adf6cd779c62cc08c75cf243a59a37db42a60640a78e6f87aa8e097d32441178 AS build
 WORKDIR /app
 COPY build.gradle.kts settings.gradle.kts ./
 COPY gradle ./gradle
@@ -55,7 +55,7 @@ CMD ["-jar", "app.jar"]
 ### Spring Boot
 
 ```dockerfile
-FROM gradle:8-jdk21@sha256:0e135e8bed414358490af1b62ebc251d9608e8824798e40118cbc47f0f3dc016 AS build
+FROM gradle:8-jdk21@sha256:adf6cd779c62cc08c75cf243a59a37db42a60640a78e6f87aa8e097d32441178 AS build
 WORKDIR /app
 COPY . .
 RUN gradle bootJar --no-daemon
