@@ -22,4 +22,23 @@ export function validerStartMigrering() {
     });
 }
 
+export function validerStartBulkMigrering() {
+    return z.object({
+        simulering: z
+            .enum(["true"])
+            .optional()
+            .transform((value) => value === "true"),
+        sakIdListe: z.preprocess(
+            (value) => {
+                if (value === undefined) {
+                    return [];
+                }
+                return Array.isArray(value) ? value : [value];
+            },
+            z.array(z.string(), {
+                error: "Velg en gyldig liste med sakIder",
+            }),
+        ),
+    });
+}
 

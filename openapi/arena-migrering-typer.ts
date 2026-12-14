@@ -146,8 +146,11 @@ export interface paths {
         /**
          * Strømmer lagrede hendelser for én migrering
          * @description Krever saksbehandlergruppe og tilgang til personen i StPeter.
-         *     Hendelser sendes i stigende database-ID med hendelsesnavnet som `event`,
-         *     database-ID som `id` og lagret hendelses-JSON som `data`.
+         *     Hendelser sendes i stigende database-ID. `id` er database-ID-en, og `data`
+         *     inneholder `id`, `hendelse`, `tidspunkt` og `opprinnelse`.
+         *     Ved en lagret statusendring sender strømmen `event: migrering_status_endret`
+         *     og legger den nye `status`-verdien i `data`. Andre lagrede hendelser
+         *     sendes som `event: message`.
          *     Uten cursor sendes historikken fra starten. Ved gjenoppkobling sendes bare
          *     hendelser med ID større enn cursor. `Last-Event-ID` har forrang over `since`.
          *     Strømmen sender `event: ping` med `data: {}` etter 20 sekunder uten hendelser.
@@ -179,8 +182,8 @@ export interface paths {
                     };
                     content: {
                         /**
-                         * @example event: migrering_startet
-                         *     data: {"id": 42, "hendelse": "migrering_startet", "tidspunkt": "2024-06-05T12:34:56Z", "opprinnelse": "Intern"}
+                         * @example event: migrering_status_endret
+                         *     data: {"id": 42, "hendelse": "migrering_status_endret", "tidspunkt": "2024-06-05T12:34:56", "opprinnelse": "Intern", "status": "BEKREFTET"}
                          *     id: 42
                          */
                         "text/event-stream": string;
@@ -363,7 +366,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    sakId: string;
+                    sakId: number;
                 };
                 cookie?: never;
             };
@@ -507,6 +510,58 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/arena/migrering/sak/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Starter migrering av flere saker fra Arena
+         * @description Starter migrering av flere saker fra Arena. Krever saksbehandlergruppe og tilgang til personene i StPeter.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BulkMigreringRequest"];
+                };
+            };
+            responses: {
+                /** @description Migreringene ble startet */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StartMigreringResponse"][];
+                    };
+                };
+                /** @description Feil ved start av migrering */
+                default: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -839,13 +894,16 @@ export interface components {
         };
         StartMigreringRequest: {
             /**
-             * Format: date
-             * @description Dato for når migreringen skal kjøres.
+             * @description Om migreringen skal kjøres i simuleringsmodus.
+             * @default true
              */
-            migreringsTidspunkt: string;
+            simulering: boolean;
+        };
+        BulkMigreringRequest: {
+            sakIdListe: number[];
             /**
              * @description Om migreringen skal kjøres i simuleringsmodus.
-             * @default false
+             * @default true
              */
             simulering: boolean;
         };
@@ -870,6 +928,7 @@ export interface components {
         };
         MigreringsutvalgResponse: {
             sakId: number;
+            personId?: number;
             kanMigreres: boolean;
             /** Format: date */
             migreringsTidspunkt?: string;
