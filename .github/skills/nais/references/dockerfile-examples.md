@@ -12,7 +12,7 @@ FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha25
 # ✅ Free Chainguard for Go and nginx
 FROM cgr.dev/chainguard/go:latest@sha256:9b26a8854902bb42d5ea3b5f1fb06825041830de0d6ef8b84f0be2edab66f8c6
 FROM cgr.dev/chainguard/static:latest@sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80
-FROM cgr.dev/chainguard/nginx:latest@sha256:faf8c04a996ab78cbdb2a94afbf5ab8c7c3eeaba04a250bf6cd32ddcc4576af5
+FROM cgr.dev/chainguard/nginx:latest@sha256:0116459d97c4e1556bd987c32075802d49d4b64b90e4f4f0acf9c438fe20953f
 
 # ⚠️ Google distroless works, but Chainguard is preferred at Nav
 FROM gcr.io/distroless/java21-debian12:nonroot@sha256:7e37784d94dccbf5ccb195c73b295f5ad00cd266512dfbac12eb9c3c28f8077d
@@ -115,14 +115,14 @@ CMD ["build/server.js"]
 ### Python with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:aa27cd91011cf1534236f7b96d8a97979be35bdd664cfd0161a0e8264a112266 AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15-dev@sha256:6b0692b293c10cfdf3dcc08417e5d082e3612ee78fa7aca42170c02c9a87fe0c AS builder
 WORKDIR /app
 RUN python3 -m venv venv
 ENV PATH=/app/venv/bin:$PATH
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:4e31a7b1d7aff897c771181dd0189b0f9b42616bae96a40cc15ab1a1c901dd1b AS runner
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/python:3.15@sha256:74639891c30b4e6cffb41880e8fddc7f3222692f2fb8770374eeba52bd71d3ab AS runner
 WORKDIR /app
 COPY src/ .
 COPY --from=builder /app/venv /app/venv
@@ -133,7 +133,7 @@ ENTRYPOINT ["python", "main.py"]
 ### Nginx
 
 ```dockerfile
-FROM cgr.dev/chainguard/node:latest-dev@sha256:50cc8cce65b1b573dfeb522f653fcc0838ccf91c9ff80ae8dac58e451cde48a9 AS build
+FROM cgr.dev/chainguard/node:latest-dev@sha256:bba4022cf28bf11aba10a9eba3c75a19ecfa1409fd564bba53dbdf7887cd693d AS build
 USER root
 WORKDIR /app
 COPY package*.json ./
