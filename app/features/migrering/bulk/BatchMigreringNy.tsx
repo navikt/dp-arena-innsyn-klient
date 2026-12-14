@@ -1,32 +1,30 @@
-import {Box, Button, Checkbox, HStack, Link, VStack} from "@navikt/ds-react";
-import {DataGrid} from "@navikt/ds-react/PREVIEW";
-import {type ActionFunctionArgs, Await, Form, useActionData, useLoaderData} from "react-router";
 import {
     hentMigreringsutvalg,
-    type MigreringsutvalgResponse,
-    type StartMigreringResponse
+    type MigreringsutvalgResponse
 } from "~/features/migrering/clients/migrering-client.server";
+import {type ActionFunctionArgs, Await, Form, useLoaderData} from "react-router";
 import {Suspense, useState} from "react";
 import {useForm} from "@rvf/react-router";
 import {validerStartBulkMigrering} from "~/utils/validering.util";
+import {BodyShort, Box, Button, Checkbox, HStack, Link, VStack} from "@navikt/ds-react";
+import {DataGrid} from "@navikt/ds-react/PREVIEW";
 import {handleActions} from "~/features/handle-actions";
+import {formaterTilNorskDato} from "~/utils/dato.utils";
+
 
 export async function action({request, params}: ActionFunctionArgs) {
-console.log(`action: ${JSON.stringify(params)}`);
     return await handleActions(request, params);
 }
 
-export async function loader({params, request}: ActionFunctionArgs) {
+export async function loader({request}: ActionFunctionArgs) {
 
     return {migreringsutvalg: hentMigreringsutvalg(request)};
 }
 
-export default function BatchMigrering() {
+export default function BatchMigreringNy() {
     const {migreringsutvalg} = useLoaderData<typeof loader>();
     const [valgteSaker, setValgteSaker] = useState<string[]>([]);
-    const migreringDataResponse = useActionData<typeof action>();
 
-    const migreringData = Array.isArray(migreringDataResponse) ? migreringDataResponse : undefined;
     const bulkMigreringForm = useForm({
         schema: validerStartBulkMigrering(),
         method: "post",
@@ -36,9 +34,6 @@ export default function BatchMigrering() {
         },
     });
 
-
-    console.log(`migreringData: ${JSON.stringify(migreringDataResponse)}`);
-    console.log(bulkMigreringForm.formState.isValid)
     return (
         <Suspense fallback={<div>Laster data...</div>}>
             <Await resolve={migreringsutvalg}>
@@ -76,7 +71,7 @@ export default function BatchMigrering() {
                                     </Button>
                                 </HStack>
                                 <VStack height="60vh">
-                                    <DataGrid columns={kolonner} data={data(migreringsutvalg, migreringData ?? [])}
+                                    <DataGrid columns={kolonner} data={migreringsutvalg}
                                               getRowId={(row) => row.sakId.toString()}
                                               isLoading={migreringsutvalg === undefined}
                                               selection={{
@@ -103,34 +98,6 @@ export default function BatchMigrering() {
     );
 }
 
-type BatchMigreringData = {
-    sakId: number,
-    personId: string,
-    migreringId: string | undefined,
-    migreringsTidspunkt: string | undefined,
-    opprettet: string | undefined,
-    status: string | undefined,
-    opprettetAv: string | undefined,
-    simulering: boolean | undefined,
-}
-
-function data(utvalg: MigreringsutvalgResponse[], migreringer: StartMigreringResponse[]): BatchMigreringData[] {
-    return utvalg.map((sak) => {
-        const migrering = migreringer.find((m) => m.sakId === sak.sakId);
-        return {
-            sakId: sak.sakId,
-            personId: sak.personId,
-            migreringId: migrering?.migreringId,
-            migreringsTidspunkt: migrering?.migreringsTidspunkt,
-            opprettet: migrering?.opprettetTidspunkt,
-            status: migrering?.status,
-            opprettetAv: migrering?.initiertAv,
-            simulering: migrering?.simulering,
-        } as unknown as BatchMigreringData;
-    });
-
-}
-
 const kolonner = [
     {
         id: "sakId",
@@ -141,34 +108,16 @@ const kolonner = [
         width: {defaultValue: 200, resizeMin: 150},
     },
     {
-        id: "migreringId",
-        header: "Migrering Id",
-        bodyCell: (row) => row.migreringId ?? "-",
+        id: "personId",
+        header: "Person Id",
+        bodyCell: (row) => <Link
+            href={`/person/${row.personId}/saker`}>{row.personId}</Link>,
     },
     {
         id: "migreringsTidspunkt",
         header: "Migreringstidspunkt",
-        bodyCell: (row) => row.migreringsTidspunkt ?? "-",
+        bodyCell: (row) => <BodyShort>{formaterTilNorskDato(row.migreringsTidspunkt)}</BodyShort>,
     },
-    {
-        id: "opprettet",
-        header: "Opprettet",
-        bodyCell: (row) => row.opprettet ?? "-",
-    },
-    {
-        id: "status",
-        header: "Status",
-        bodyCell: (row) => row.status ?? "-",
-    },
-    {
-        id: "opprettetAv",
-        header: "Opprettet av",
-        bodyCell: (row) => row.opprettetAv ?? "-",
-    },
-    {
-        id: "simulering",
-        header: "Simulering",
-        bodyCell: (row) => row.simulering === undefined ? "-" : row.simulering ? "Ja" : "Nei",
-    },
-]satisfies (DataGrid.Columns<BatchMigreringData>[number] &
-    ({ isSortable?: never } | { isSortable: boolean; id: keyof BatchMigreringData }))[];
+
+]satisfies (DataGrid.Columns<MigreringsutvalgResponse>[number] &
+    ({ isSortable?: never } | { isSortable: boolean; id: keyof MigreringsutvalgResponse }))[];

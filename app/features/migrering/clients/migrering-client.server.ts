@@ -9,6 +9,7 @@ export type OpplysningProdusentResponse = components["schemas"]["OpplysningProdu
 export type MigreringsutvalgResponse = components["schemas"]["MigreringsutvalgResponse"];
 export type StartMigreringResponse = components["schemas"]["StartMigreringResponse"];
 export type StartMigreringRequest = components["schemas"]["StartMigreringRequest"];
+export type BulkMigreringResponse = components["schemas"]["BulkMigreringResponse"];
 
 export async function startMigrering(sakId: number, request: Request, grunnlag: StartMigreringRequest) {
     const onBehalfOfToken = await getSaksbehandlingOboToken(request);
@@ -48,7 +49,7 @@ export async function startMigreringBulk(sakIdListe: number[], simulering: boole
     }
 
     if (response.status === 201) {
-        return data as components["schemas"]["StartMigreringResponse"][];
+        return data as BulkMigreringResponse;
     }
 
     throw new Error(`Uhåndtert feil ved migrering. ${response.status} - ${response.statusText}`);
@@ -107,6 +108,61 @@ export async function hentMigreringer(request: Request, sakId: string) {
     }
 
     return data as MigreringListeResponse;
+}
+
+export async function hentBulkMigreringer(request: Request) {
+    const token = await getSaksbehandlingOboToken(request);
+    const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/sak/bulk", {
+        headers: getHeaders(token),
+        signal: request.signal,
+        cache: "no-store",
+    });
+
+    if (error) {
+        handleHttpProblem({
+            type: "about:blank",
+            title: "Kunne ikke hente bulk migreringene",
+            status: response.status,
+        });
+    }
+
+    if (!response.ok) {
+        throw new Response("Kunne ikke hente bulk migreringene", {status: response.status});
+    }
+
+    if (response.status !== 200 || !data) {
+        throw new Response("Ugyldig svar fra bulk migrerings-API", {status: 502});
+    }
+
+    return data as BulkMigreringResponse[];
+}
+
+export async function hentMigreringerForBulk(request: Request, bulkId: string) {
+    const token = await getSaksbehandlingOboToken(request);
+    const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/sak/bulk/{bulkMigreringId}", {
+        headers: getHeaders(token),
+        params: {path: {bulkMigreringId: bulkId}},
+        signal: request.signal,
+        cache: "no-store",
+    });
+
+    if (error) {
+        handleHttpProblem({
+            type: "about:blank",
+            title: "Kunne ikke hente bulk migreringene",
+            status: response.status,
+        });
+    }
+
+    if (!response.ok) {
+        throw new Response("Kunne ikke hente bulk migreringene", {status: response.status});
+    }
+
+    if (response.status !== 200 || !data) {
+        throw new Response("Ugyldig svar fra bulk migrerings-API", {status: 502});
+    }
+
+    return data as StartMigreringResponse[];
 }
 
 export async function hentOpplysningsprodusenter(request: Request) {

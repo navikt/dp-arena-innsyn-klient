@@ -15,7 +15,12 @@ export default [
             ] ),
         ]),
         route("migrering/opplysningsprodusenter", "features/migrering/OpplysningsProdusenter.tsx"),
-        route("migrering/batch", "features/migrering/BatchMigrering.tsx"),
+        route("migrering/batch", "features/migrering/bulk/BatchMigrering.tsx", [
+            route("migreringer", "features/migrering/bulk/BatchMigreringList.tsx", [
+                route("ny", "features/migrering/bulk/BatchMigreringNy.tsx"),
+                route(":bulkId", "features/migrering/bulk/BatchMigreringDetaljerPage.tsx")
+            ]),
+        ]),
         route("api/internal", "features/api/index.ts", [
             route("isReady", "features/api/is-ready.ts"),
             route("isAlive", "features/api/is-alive.ts"),

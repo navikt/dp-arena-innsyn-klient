@@ -3,11 +3,7 @@ import {unleash} from "~/utils/unleash.server";
 import type {components} from "../../../openapi/arena-migrering-typer";
 import {logger} from "~/utils/logger.utils";
 import {redirect} from "react-router";
-import {
-    startMigrering,
-    startMigreringBulk,
-    type StartMigreringResponse
-} from "~/features/migrering/clients/migrering-client.server";
+import {startMigrering, startMigreringBulk} from "~/features/migrering/clients/migrering-client.server";
 
 const startMigreringSchema: z.ZodType<components["schemas"]["StartMigreringRequest"]> = z.object({
     migreringsTidspunkt: z.iso.date(),
@@ -43,7 +39,7 @@ export async function migrerSakBulkAction(request: Request,   formData: FormData
     const sakIdListe = formData.getAll("sakIdListe").map((id) => Number(id));
 
     logger.info(`Starter bulk migrering for sakIdListe=${sakIdListe} med simulering=${simulering}`);
-    const migreringer = await startMigreringBulk(sakIdListe, simulering, request);
+    const bulkMigreringResponse = await startMigreringBulk(sakIdListe, simulering, request);
 
-    return migreringer as StartMigreringResponse[];
+    return redirect(`/migrering/batch/migreringer/${bulkMigreringResponse.id}`);
 }

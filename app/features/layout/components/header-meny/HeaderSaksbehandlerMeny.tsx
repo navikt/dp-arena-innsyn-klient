@@ -51,7 +51,7 @@ export function HeaderSaksbehandlerMeny({ saksbehandler }: IProps) {
               <Dropdown.Menu.GroupedList.Item as="a" href="/migrering">
                 Migreringer
               </Dropdown.Menu.GroupedList.Item>
-                <Dropdown.Menu.GroupedList.Item as="a" href="/migrering/batch">
+                <Dropdown.Menu.GroupedList.Item as="a" href="/migrering/batch/migreringer">
                 Batch Migrering
               </Dropdown.Menu.GroupedList.Item>
               <Dropdown.Menu.GroupedList.Item as="a" href="/migrering/opplysningsprodusenter">

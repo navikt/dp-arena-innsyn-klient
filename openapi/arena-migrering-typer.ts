@@ -523,7 +523,48 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Henter bulk migreringer
+         * @description Henter bulk migreringer.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Bulk migreringene ble funnet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BulkMigreringResponse"][];
+                    };
+                };
+                /** @description Manglende eller ugyldig autentisering */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Ingen tilgang til personene */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+            };
+        };
         put?: never;
         /**
          * Starter migrering av flere saker fra Arena
@@ -548,7 +589,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["StartMigreringResponse"][];
+                        "application/json": components["schemas"]["BulkMigreringResponse"];
                     };
                 };
                 /** @description Feil ved start av migrering */
@@ -562,6 +603,63 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/arena/migrering/sak/bulk/{bulkMigreringId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Henter migreringer for bulk.
+         * @description Henter migreringer for bulk.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    bulkMigreringId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Bulk migreringen ble funnet */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StartMigreringResponse"][];
+                    };
+                };
+                /** @description Manglende eller ugyldig autentisering */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Ingen tilgang til personene */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["HttpProblem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -919,6 +1017,7 @@ export interface components {
             initiertAv: string;
             /** @description Fødselsnummer eller D-nummer til en person. Må være 11 siffer. */
             ident: string;
+            personId: number;
             /** Format: date */
             migreringsTidspunkt?: string;
             /** Format: date-time */
@@ -942,6 +1041,18 @@ export interface components {
             aktiv: boolean;
             rolle: string;
             status: string;
+        };
+        BulkMigreringResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            opprettetTidspunkt: string;
+            /**
+             * @description Om migreringen skal kjøres i simuleringsmodus.
+             * @default false
+             */
+            simulering: boolean;
+            initiertAv: string;
         };
         HttpProblem: {
             /**

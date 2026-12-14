@@ -1,7 +1,7 @@
 import {beforeEach, describe, expect, it, vi} from "vitest";
-import {migrerSak} from "./migrer-sak-client.server";
 import {arenaMigreringClient} from "~/utils/client.utils.server";
 import type {components} from "../../../../openapi/arena-migrering-typer";
+import {startMigrering} from "~/features/migrering/clients/migrering-client.server";
 
 vi.mock("~/utils/auth.utils.server", () => ({
     getSaksbehandlingOboToken: vi.fn().mockResolvedValue("test-token"),
@@ -11,14 +11,14 @@ vi.mock("~/utils/client.utils.server", () => ({
 }));
 
 const request = new Request("http://localhost/");
-const sakId = "123";
+const sakId = 123;
 const grunnlag: components["schemas"]["StartMigreringRequest"] = {
     simulering: false,
-    migreringsTidspunkt: "2026-01-01",
 };
 const migrering: components["schemas"]["StartMigreringResponse"] = {
     sakId: 123,
     initiertAv: "test-saksbehandler",
+    personId: 123234,
     ident: "syntetisk-ident",
     migreringId: "00000000-0000-0000-0000-000000000000",
     simulering: false,
@@ -33,7 +33,7 @@ describe("migrerSak", () => {
             data: migrering,
         });
 
-        await expect(migrerSak(sakId, request, grunnlag)).resolves.toEqual(migrering);
+        await expect(startMigrering(sakId, request, grunnlag)).resolves.toEqual(migrering);
         expect(arenaMigreringClient.POST).toHaveBeenCalledWith("/arena/migrering/sak/{sakId}", {
             headers: expect.objectContaining({"Content-Type": "application/json"}),
             params: {path: {sakId}},
@@ -47,7 +47,7 @@ describe("migrerSak", () => {
             error: {type: "about:blank", title: "Konflikt", status: 409},
         });
 
-        await expect(migrerSak(sakId, request, grunnlag)).rejects.toMatchObject({status: 409});
+        await expect(startMigrering(sakId, request, grunnlag)).rejects.toMatchObject({status: 409});
     });
 
     it("avviser uventede svar", async () => {
@@ -56,7 +56,7 @@ describe("migrerSak", () => {
             data: migrering,
         });
 
-        await expect(migrerSak(sakId, request, grunnlag))
+        await expect(startMigrering(sakId, request, grunnlag))
             .rejects.toThrow("Uhåndtert feil ved migrering. 200");
     });
 });
