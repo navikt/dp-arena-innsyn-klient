@@ -2,24 +2,50 @@ import {
     hentMigreringerForBulk,
     type StartMigreringResponse
 } from "~/features/migrering/clients/migrering-client.server";
-import {type ActionFunctionArgs, useLoaderData} from "react-router";
-import {BodyShort, Box, HStack, Link, VStack} from "@navikt/ds-react";
+import {type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams} from "react-router";
+import {useEffect, useEffectEvent, useState} from "react";
+import {BodyShort, Box, Chips, HStack, Link, ProgressBar, VStack} from "@navikt/ds-react";
 import {DataGrid} from "@navikt/ds-react/PREVIEW";
 import invariant from "tiny-invariant";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
 import MigreringStatusTag from "~/features/migrering/components/MigreringStatusTag";
 
+const oppdateringsintervallMs = 1_000;
 
-export async function loader({params, request}: ActionFunctionArgs) {
+export async function loader({params, request}: LoaderFunctionArgs) {
 
     invariant(params.bulkId, "bulkId is required");
     const bulkId = params.bulkId;
-    return {migreringer: await hentMigreringerForBulk(request, bulkId)};
+    return {bulkId, migreringer: await hentMigreringerForBulk(request, bulkId)};
 }
 
 export default function BatchMigreringList() {
-    const {migreringer} = useLoaderData<typeof loader>();
+    const {bulkId, migreringer} = useLoaderData<typeof loader>();
+    const {revalidate, state} = useRevalidator();
+    const navigation = useNavigation();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [valgStatus, setValgStatus] = useState<string | undefined>(undefined);
+    const batchErFerdig = migreringer.length > 0 && migreringer.every(
+        ({status}) => status === "BEKREFTET" || status === "AVBRUTT",
+    );
+    const oppdaterBatch = useEffectEvent(() => {
+        if (!batchErFerdig && state === "idle" && navigation.state === "idle") {
+            void revalidate();
+        }
+    });
 
+    useEffect(() => {
+        setValgStatus(searchParams.get("status") ?? undefined);
+
+        if (batchErFerdig) {
+            return;
+        }
+
+        const intervall = window.setInterval(oppdaterBatch, oppdateringsintervallMs);
+        return () => window.clearInterval(intervall);
+    }, [bulkId, batchErFerdig, searchParams]);
+
+    const fremdrift = (migreringer.filter(({status}) => status !== "STARTET").length / migreringer.length) * 100;
     return (
         <Box padding={"space-32"}
              background={"neutral-moderate"}
@@ -27,11 +53,61 @@ export default function BatchMigreringList() {
              borderColor={"neutral-subtle"}
         >
             <VStack gap={"space-32"} padding={"space-16"}>
-                <HStack justify={"end"} align={"center"}>
-                    <BodyShort>{migreringer.length} migreringer</BodyShort>
-                </HStack>
+                <VStack gap={"space-6"}>
+                    <HStack gap={"space-16"} align={"center"} justify={"end"}>
+                        <Chips size="medium">
+                            <Chips.Toggle
+                                checkmark={false}
+                                selected={valgStatus === "STARTET"}
+                                onClick={() => {
+                                    setValgStatus("STARTET")
+                                    setSearchParams({status: "STARTET"})
+                                }}
+                                data-color={"info"}
+                            >
+                                {`STARTET (${migreringer.filter(({status}) => status === "STARTET").length})`}
+                            </Chips.Toggle>
+                            <Chips.Toggle
+                                checkmark={false}
+                                selected={valgStatus === "BEKREFTET"}
+                                onClick={() => {
+                                    setValgStatus("BEKREFTET")
+                                    setSearchParams({status: "BEKREFTET"})
+                                }}
+                                data-color={"success"}
+                            >
+                                {`BEKREFTET (${migreringer.filter(({status}) => status === "BEKREFTET").length})`}
+                            </Chips.Toggle>
+
+                            <Chips.Toggle
+                                checkmark={false}
+                                selected={valgStatus === "AVBRUTT"}
+                                onClick={() => {
+                                    setValgStatus("AVBRUTT")
+                                    setSearchParams({status: "AVBRUTT"})
+                                }}
+                                data-color={"danger"}
+                            >
+                                {`AVBRUTT (${migreringer.filter(({status}) => status === "AVBRUTT").length})`}
+                            </Chips.Toggle>
+                            <Chips.Toggle
+                                checkmark={false}
+                                selected={valgStatus === undefined}
+                                onClick={() => {
+                                    setValgStatus(undefined)
+                                    setSearchParams({})
+                                }}
+                                data-color={"neutral"}
+                            >
+                                {`ALLE (${migreringer.length})`}
+                            </Chips.Toggle>
+                        </Chips>
+                    </HStack>
+                    <ProgressBar size={"small"} value={fremdrift} aria-labelledby="loading"/>
+                </VStack>
                 <VStack height="60vh">
-                    <DataGrid columns={kolonner} data={migreringer}
+                    <DataGrid columns={kolonner}
+                              data={migreringer.filter(({status}) => valgStatus === undefined ? true : status === valgStatus)}
                               getRowId={(row) => row.sakId.toString()}
 
                     >
@@ -47,7 +123,6 @@ export default function BatchMigreringList() {
 
     );
 }
-
 
 const kolonner = [
     {

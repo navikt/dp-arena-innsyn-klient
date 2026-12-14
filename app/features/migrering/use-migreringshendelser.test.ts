@@ -145,6 +145,21 @@ describe("useMigreringshendelser", () => {
         expect(result.current.feil).toBeNull();
     });
 
+    it("beholder statusendringer i historikken", () => {
+        const {result} = renderHook(() => useMigreringshendelser("migrering-1"));
+        const kilde = MockEventSource.instanser[0];
+        const statusendring = {
+            id: 19881,
+            hendelse: "migrering_status_endret",
+            tidspunkt: "2026-12-14T20:45:02.306579",
+            opprinnelse: "Intern",
+            status: "BEKREFTET",
+        };
+
+        act(() => kilde.sendNavngitt("migrering_status_endret", statusendring, "19881"));
+        expect(result.current.hendelser).toEqual([statusendring]);
+    });
+
     it("bruker database-ID fra SSE fremfor en ID inne i hendelsesdata", () => {
         const {result} = renderHook(() => useMigreringshendelser("migrering-1"));
         act(() => MockEventSource.instanser[0].sendNavngitt("MIGRERING_STARTET", {id: 7}, "42"));

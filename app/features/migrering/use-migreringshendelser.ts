@@ -24,6 +24,7 @@ const hendelsesnavn = [
     "MIGRERING_MANGLENDE_OPPLYSNINGER",
     "MIGRERING_OPPLYSNINGER",
     "MIGRERING_AVBRUTT",
+    "MIGRERING_STATUS_ENDRET",
 ];
 
 export function useMigreringshendelser(migreringId?: string) {

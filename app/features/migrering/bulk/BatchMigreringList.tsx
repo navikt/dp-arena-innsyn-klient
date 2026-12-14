@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {AnimatePresence, motion} from "motion/react";
-import {Box, Button, Heading, HStack, LinkCard, Page, Tag} from "@navikt/ds-react";
+import {BodyShort, Box, Button, Heading, HStack, LinkCard, Page, Tag} from "@navikt/ds-react";
 import {ChevronLeftDoubleIcon, ChevronRightDoubleIcon, MigrationIcon} from "@navikt/aksel-icons";
 import {type ActionFunctionArgs, Link, Outlet, useLoaderData, useParams} from "react-router";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
@@ -34,10 +34,10 @@ export default function BatchMigreringList() {
                             <aside className={"flex flex-col gap-4"}>
                                 <div className={"card flex flex-col gap-4 p-4"}>
 
-                                    <Heading size={"small"}>Bulk migreringer</Heading>
-                                    {/*{migreringer.length === 0 && (*/}
-                                    {/*    <BodyShort size={"small"}>Ingen migreringer funnet for denne saken</BodyShort>*/}
-                                    {/*)}*/}
+                                    <Heading size={"small"}>Bulk migreringer ({migreringer.length})</Heading>
+                                    {migreringer.length === 0 && (
+                                        <BodyShort size={"small"}>Ingen bulk migreringer funnet</BodyShort>
+                                    )}
                                     <ul className={"flex flex-col gap-4"}>
                                         {migreringer.map((migrering) => (
                                             <li key={migrering.id}>
