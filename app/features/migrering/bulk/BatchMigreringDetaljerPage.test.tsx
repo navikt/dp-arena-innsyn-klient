@@ -63,22 +63,22 @@ afterEach(() => {
 });
 
 describe("BatchMigreringDetaljerPage", () => {
-    it.each([1, 5])("oppdaterer en uferdig batch med %i migreringer hvert andre sekund uten SSE", async (antall) => {
+    it.each([1, 5])("oppdaterer en uferdig batch med %i migreringer hvert sekund uten SSE", async (antall) => {
         const lukkBatch = visBatch(Array.from({length: antall}, () => "STARTET"));
         expect(screen.getAllByText("STARTET")).toHaveLength(antall);
 
-        await act(() => vi.advanceTimersByTimeAsync(1_999));
+        await act(() => vi.advanceTimersByTimeAsync(999));
         expect(hentMigreringer).not.toHaveBeenCalled();
 
         await act(() => vi.advanceTimersByTimeAsync(1));
         expect(hentMigreringer).toHaveBeenCalledExactlyOnceWith(expect.any(Request), "batch-1");
 
-        await act(() => vi.advanceTimersByTimeAsync(2_000));
+        await act(() => vi.advanceTimersByTimeAsync(1_000));
         expect(hentMigreringer).toHaveBeenCalledTimes(2);
         expect(opprettEventSource).not.toHaveBeenCalled();
 
         lukkBatch();
-        await act(() => vi.advanceTimersByTimeAsync(2_000));
+        await act(() => vi.advanceTimersByTimeAsync(1_000));
         expect(hentMigreringer).toHaveBeenCalledTimes(2);
     });
 
@@ -88,10 +88,10 @@ describe("BatchMigreringDetaljerPage", () => {
             .mockResolvedValueOnce(lagMigreringer(["BEKREFTET", "UKJENT"]))
             .mockResolvedValueOnce(lagMigreringer(["BEKREFTET", "AVBRUTT"]));
 
-        await act(() => vi.advanceTimersByTimeAsync(2_000));
+        await act(() => vi.advanceTimersByTimeAsync(1_000));
         expect(screen.getByText("UKJENT")).toBeTruthy();
 
-        await act(() => vi.advanceTimersByTimeAsync(2_000));
+        await act(() => vi.advanceTimersByTimeAsync(1_000));
         expect(screen.getByText("BEKREFTET")).toBeTruthy();
         expect(screen.getByText("AVBRUTT")).toBeTruthy();
 
@@ -111,15 +111,15 @@ describe("BatchMigreringDetaljerPage", () => {
     it("starter ikke en ny henting før forrige henting er ferdig", async () => {
         const lukkBatch = visBatch(["STARTET"]);
         hentMigreringer.mockImplementationOnce(() => new Promise((resolve) => {
-            setTimeout(() => resolve(lagMigreringer(["STARTET"])), 3_000);
+            setTimeout(() => resolve(lagMigreringer(["STARTET"])), 1_500);
         }));
 
-        await act(() => vi.advanceTimersByTimeAsync(2_000));
-        await act(() => vi.advanceTimersByTimeAsync(2_000));
+        await act(() => vi.advanceTimersByTimeAsync(1_000));
+        await act(() => vi.advanceTimersByTimeAsync(1_000));
         expect(hentMigreringer).toHaveBeenCalledOnce();
 
-        await act(() => vi.advanceTimersByTimeAsync(1_000));
-        await act(() => vi.advanceTimersByTimeAsync(1_000));
+        await act(() => vi.advanceTimersByTimeAsync(500));
+        await act(() => vi.advanceTimersByTimeAsync(500));
         expect(hentMigreringer).toHaveBeenCalledTimes(2);
         lukkBatch();
     });

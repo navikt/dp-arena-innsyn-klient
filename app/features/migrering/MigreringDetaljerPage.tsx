@@ -1,12 +1,11 @@
-import {Accordion, Box, Detail, Heading, HGrid, Label, Page, VStack} from "@navikt/ds-react";
+import {Box, Detail, HGrid, Label, Page, VStack} from "@navikt/ds-react";
 import {type ActionFunctionArgs, useLoaderData} from "react-router";
 import {handleActions} from "~/features/handle-actions";
-import {useMigreringshendelser} from "~/features/migrering/use-migreringshendelser";
-import {Migreringshendelse} from "~/features/migrering/components/Migreringshendelse";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
 import invariant from "tiny-invariant";
 import {hentMigrering} from "~/features/migrering/clients/migrering-client.server";
 import MigreringStatusTag from "~/features/migrering/components/MigreringStatusTag";
+import MigreringshendelserTrekkspill from "~/features/migrering/components/MigreringshendelserTrekkspill";
 
 
 export async function action({request, params}: ActionFunctionArgs) {
@@ -26,7 +25,6 @@ export async function loader({params, request}: ActionFunctionArgs) {
 export default function MigreringDetaljerPage() {
 
     const {migrering} = useLoaderData<typeof loader>();
-    const {connected, hendelser, feil} = useMigreringshendelser(migrering.migreringId);
 
     return (
         <Page.Block className={"card p-4"}>
@@ -68,30 +66,7 @@ export default function MigreringDetaljerPage() {
                         </VStack>
                     </HGrid>
                 </Box>
-                <Box as="section" aria-label="Hendelser" background={"neutral-soft"}
-                     borderColor="brand-blue"
-                     padding="space-16"
-                     borderWidth="2"
-                     borderRadius="12">
-                    <Heading size="small" level="3">
-                        Status
-                    </Heading>
-                    <p role="status">{connected ? "Lytter etter hendelser." : "Kobler til hendelsesstrømmen."}</p>
-                    {feil && <p role="alert">{feil}</p>}
-                    {hendelser.length === 0 ? (
-                        <p>Ingen hendelser mottatt ennå.</p>
-                    ) : (
-                        <Accordion size="small">
-                            {hendelser.map((hendelse, index) => (
-                                <Migreringshendelse
-                                    key={`${migrering.migreringId}:${hendelse.id ?? `uten-id-${index}`}`}
-                                    hendelse={hendelse}
-                                />
-                            ))}
-                        </Accordion>
-                    )}
-                </Box>
-                {/*)}*/}
+                <MigreringshendelserTrekkspill migreringId={migrering.migreringId }/>
             </VStack>
         </Page.Block>
     )

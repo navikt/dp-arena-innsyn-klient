@@ -9,6 +9,7 @@ import {DataGrid} from "@navikt/ds-react/PREVIEW";
 import invariant from "tiny-invariant";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
 import MigreringStatusTag from "~/features/migrering/components/MigreringStatusTag";
+import MigreringshendelserTrekkspill from "~/features/migrering/components/MigreringshendelserTrekkspill";
 
 const oppdateringsintervallMs = 1_000;
 
@@ -111,9 +112,13 @@ export default function BatchMigreringList() {
                               getRowId={(row) => row.sakId.toString()}
 
                     >
-                        <DataGrid.Table layout="fixed"
+                        <DataGrid.Table<typeof migreringer[number]> layout="fixed"
                                         loadingContent={{variant: "content", content: "Laster data..."}}
-                                        selectionTrigger="row"
+                                        detailsPanel={{
+                                            getContent: (row) => (
+                                               <MigreringshendelserTrekkspill migreringId={row.migreringId}/>
+                                            ),
+                                        }}
 
                         />
                     </DataGrid>
@@ -129,7 +134,7 @@ const kolonner = [
         id: "status",
         header: "Status",
         bodyCell: (row) => <MigreringStatusTag status={row.status}/>,
-        width: {defaultValue: 150},
+        width: {autoResizeOnce: true},
     },
     {
         id: "migreringId",
@@ -158,17 +163,17 @@ const kolonner = [
         bodyCell: (row) => <BodyShort>{formaterTilNorskDato(row.opprettetTidspunkt, true)}</BodyShort>,
         width: {autoResizeOnce: true},
     },
-    {
-        id: "opprettetAv",
-        header: "Opprettet av",
-        bodyCell: (row) => row.initiertAv ?? "-",
-        width: {autoResizeOnce: true},
-    },
-    {
-        id: "simulering",
-        header: "Simulering",
-        bodyCell: (row) => row.simulering === undefined ? "-" : row.simulering ? "Ja" : "Nei",
-        width: {autoResizeOnce: true},
-    },
+    // {
+    //     id: "opprettetAv",
+    //     header: "Opprettet av",
+    //     bodyCell: (row) => row.initiertAv ?? "-",
+    //     width: {autoResizeOnce: true},
+    // },
+    // {
+    //     id: "simulering",
+    //     header: "Simulering",
+    //     bodyCell: (row) => row.simulering === undefined ? "-" : row.simulering ? "Ja" : "Nei",
+    //     width: {autoResizeOnce: true},
+    // },
 ]satisfies (DataGrid.Columns<StartMigreringResponse>[number] &
     ({ isSortable?: never } | { isSortable: boolean; id: keyof StartMigreringResponse }))[];
