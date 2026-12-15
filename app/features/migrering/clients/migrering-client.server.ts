@@ -115,11 +115,6 @@ export async function hentBulkMigreringer(request: Request) {
     const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/sak/bulk", {
         headers: getHeaders(token),
         signal: request.signal,
-        params: {
-            query: {
-                limit: 50,
-            },
-        },
         cache: "no-store",
     });
 
@@ -229,6 +224,7 @@ export async function hentMigreringsutvalg(request: Request) {
     const token = await getSaksbehandlingOboToken(request);
     const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/sak/utvalg", {
         headers: getHeaders(token),
+        params: {query: {limit: 50}},
         signal: request.signal,
         cache: "no-store",
     });
