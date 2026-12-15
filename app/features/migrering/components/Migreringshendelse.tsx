@@ -63,12 +63,12 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
                             </Button>
                         </>
                     )}
-                    {/*{innhold?.feil && <p role="alert">{innhold.feil}</p>}*/}
                     {innhold &&
-                        <Button as={Link} to={`/migrering/meldinger/${innhold.meldingId}/raw`} size={"small"}
-                                variant={"tertiary"}>Vis raw
-                            melding</Button>
-                        // <MigreringshendelseRawVisningDialog tekst={innhold.meldingId}/>
+                        <HStack justify={"end"} paddingBlock={"space-8"}>
+                            <Button as={Link} to={`/migrering/meldinger/${innhold.meldingId}/raw`} size={"small"}
+                                    variant={"tertiary"}>Vis raw
+                                melding</Button>
+                        </HStack>
                     }
 
                     {fetcher.data?.hendelse &&
