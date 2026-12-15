@@ -2,14 +2,21 @@ import {
     hentMigreringerForBulk,
     type StartMigreringResponse
 } from "~/features/migrering/clients/migrering-client.server";
-import {type LoaderFunctionArgs, useLoaderData, useNavigation, useRevalidator, useSearchParams} from "react-router";
+import {
+    type LoaderFunctionArgs,
+    Outlet,
+    useLoaderData,
+    useNavigate,
+    useNavigation,
+    useRevalidator,
+    useSearchParams
+} from "react-router";
 import {useEffect, useEffectEvent, useState} from "react";
 import {BodyShort, Box, Chips, HStack, Label, Link, ProgressBar, Tag, VStack} from "@navikt/ds-react";
 import {DataGrid} from "@navikt/ds-react/PREVIEW";
 import invariant from "tiny-invariant";
 import {formaterTilNorskDato} from "~/utils/dato.utils";
 import MigreringStatusTag from "~/features/migrering/components/MigreringStatusTag";
-import MigreringshendelserTrekkspill from "~/features/migrering/components/MigreringshendelserTrekkspill";
 
 const oppdateringsintervallMs = 1_000;
 
@@ -24,6 +31,7 @@ export default function BatchMigreringList() {
     const {bulkId, migreringer} = useLoaderData<typeof loader>();
     const {revalidate, state} = useRevalidator();
     const navigation = useNavigation();
+    const navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const [valgStatus, setValgStatus] = useState<string | undefined>(undefined);
     const batchErFerdig = migreringer.length > 0 && migreringer.every(
@@ -56,11 +64,11 @@ export default function BatchMigreringList() {
             <VStack gap={"space-32"} padding={"space-16"}>
                 <VStack gap={"space-12"}>
                     <HStack gap={"space-16"} align={"end"} justify={"space-between"}>
-                        <HStack gap={"space-8"} >
+                        <HStack gap={"space-8"}>
                             <Label>Initiert av:</Label>
                             <BodyShort>{migreringer[0]?.initiertAv ?? "-"}</BodyShort>
                             {migreringer[0]?.simulering &&
-                                <Box  paddingInline="space-12">
+                                <Box paddingInline="space-12">
                                     <Tag
                                         size={"small"}
                                         variant={"moderate"}
@@ -123,7 +131,7 @@ export default function BatchMigreringList() {
                     </HStack>
 
                     <ProgressBar size={"small"} value={fremdrift} aria-labelledby="loading"/>
-                    <VStack align={"end"}  gap={"space-0"}>
+                    <VStack align={"end"} gap={"space-0"}>
                         <BodyShort size={"small"}>Fremdrift: {fremdrift.toFixed(0)}%</BodyShort>
                     </VStack>
                 </VStack>
@@ -133,24 +141,19 @@ export default function BatchMigreringList() {
                               getRowId={(row) => row.sakId.toString()}
 
                     >
-                        <DataGrid.Table<typeof migreringer[number]> layout="fixed"
-                                                                    loadingContent={{
-                                                                        variant: "content",
-                                                                        content: "Laster data..."
-                                                                    }}
-                                                                    detailsPanel={{
-                                                                        getContent: (row) => (
-                                                                            <Box margin={"space-16"}>
-                                                                                <MigreringshendelserTrekkspill
-                                                                                    migreringId={row.migreringId}/>
-                                                                            </Box>
-                                                                        ),
-                                                                    }}
+                        <DataGrid.Table<typeof migreringer[number]>
+                            layout="fixed"
+                            loadingContent={{
+                                variant: "content",
+                                content: "Laster data..."
+                            }}
+                            onRowAction={({row}) => navigate(`/migrering/batch/migreringer/${bulkId}/migreringer/${row.migreringId}`)}
 
                         />
                     </DataGrid>
                 </VStack>
             </VStack>
+            <Outlet/>
         </Box>
 
     );

@@ -1,6 +1,6 @@
 import {Accordion, BodyShort, Box, Button, Detail, HGrid, HStack, Label, Table, Tag, VStack} from "@navikt/ds-react";
 import {z} from "zod";
-import {useFetcher} from "react-router";
+import {Link, useFetcher} from "react-router";
 import type {loader} from "~/features/migrering/hendelse";
 import type {Migreringshendelse as Hendelse} from "~/features/migrering/use-migreringshendelser";
 import type {
@@ -10,7 +10,6 @@ import type {
     MigreringSimuleringKontrollResultatHendelseResponse,
     MigreringSimuleringResultatHendelseResponse
 } from "~/features/migrering/clients/hendelse-client.server";
-import {MigreringshendelseRawVisningDialog} from "~/features/migrering/components/MigreringshendelseRawVisningDialog";
 import {ArrowLeftIcon, ArrowRightIcon} from "@navikt/aksel-icons";
 import type {components} from "../../../../openapi/arena-migrering-typer";
 import TilleggsinfoManglendeOpplysninger from "~/features/migrering/components/TilleggsinfoManglendeOpplysninger";
@@ -65,7 +64,12 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
                         </>
                     )}
                     {/*{innhold?.feil && <p role="alert">{innhold.feil}</p>}*/}
-                    {innhold && <MigreringshendelseRawVisningDialog tekst={innhold.meldingId}/>}
+                    {innhold &&
+                        <Button as={Link} to={`/migrering/meldinger/${innhold.meldingId}/raw`} size={"small"}
+                                variant={"tertiary"}>Vis raw
+                            melding</Button>
+                        // <MigreringshendelseRawVisningDialog tekst={innhold.meldingId}/>
+                    }
 
                     {fetcher.data?.hendelse &&
                         (
@@ -75,18 +79,18 @@ export function Migreringshendelse({hendelse}: { hendelse: Hendelse }) {
                                      borderColor={"neutral-subtle"}>
 
                                     <HGrid columns={3} gap={"space-16"}>
-                                    <VStack gap={"space-4"} align={"start"}>
-                                        <Label>MeldingId</Label>
-                                        <Detail>{fetcher.data.hendelse.meldingId}</Detail>
-                                    </VStack>
-                                    <VStack gap={"space-4"} align={"start"}>
-                                        <Label>Tidspunkt</Label>
-                                        <Detail>{formaterTilNorskDato(fetcher.data.hendelse.tidspunkt, true)}</Detail>
-                                    </VStack>
-                                    <VStack gap={"space-4"} align={"start"}>
-                                        <Label>Opprinnelse</Label>
-                                        <Detail>{fetcher.data.hendelse.opprinnelse}</Detail>
-                                    </VStack>
+                                        <VStack gap={"space-4"} align={"start"}>
+                                            <Label>MeldingId</Label>
+                                            <Detail>{fetcher.data.hendelse.meldingId}</Detail>
+                                        </VStack>
+                                        <VStack gap={"space-4"} align={"start"}>
+                                            <Label>Tidspunkt</Label>
+                                            <Detail>{formaterTilNorskDato(fetcher.data.hendelse.tidspunkt, true)}</Detail>
+                                        </VStack>
+                                        <VStack gap={"space-4"} align={"start"}>
+                                            <Label>Opprinnelse</Label>
+                                            <Detail>{fetcher.data.hendelse.opprinnelse}</Detail>
+                                        </VStack>
                                     </HGrid>
                                 </Box>
                                 <Tilleggsinfo hendelse={fetcher.data.hendelse} key={fetcher.data.hendelse.id}/>

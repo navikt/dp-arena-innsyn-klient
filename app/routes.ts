@@ -18,9 +18,12 @@ export default [
         route("migrering/batch", "features/migrering/bulk/BatchMigrering.tsx", [
             route("migreringer", "features/migrering/bulk/BatchMigreringList.tsx", [
                 route("ny", "features/migrering/bulk/BatchMigreringNy.tsx"),
-                route(":bulkId", "features/migrering/bulk/BatchMigreringDetaljerPage.tsx")
+                route(":bulkId", "features/migrering/bulk/BatchMigreringDetaljerPage.tsx", [
+                    route("migreringer/:migreringId", "features/migrering/bulk/MigreringshendelserDialog.tsx")
+                ])
             ]),
         ]),
+        route("migrering/meldinger/:meldingId/raw", "features/migrering/melding/MigreringMeldingRawVisningDialog.tsx"),
         route("api/internal", "features/api/index.ts", [
             route("isReady", "features/api/is-ready.ts"),
             route("isAlive", "features/api/is-alive.ts"),
@@ -32,6 +35,5 @@ export default [
         "features/migrering/oppdateringer.ts",
     ),
     route("api/migrering/hendelse/:hendelseId", "features/migrering/hendelse.ts"),
-    route("api/migrering/melding/:meldingId", "features/migrering/melding.ts"),
 
 ] satisfies RouteConfig;

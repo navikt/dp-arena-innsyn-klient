@@ -5,8 +5,13 @@ import {act, cleanup, fireEvent, render, screen, waitFor, within} from "@testing
 import {createRoutesStub, data, type LoaderFunction, type LoaderFunctionArgs} from "react-router";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import {Migreringshendelse} from "~/features/migrering/components/Migreringshendelse";
+import MigreringMeldingRawVisningDialog from "~/features/migrering/melding/MigreringMeldingRawVisningDialog";
 import type {components} from "../../../../openapi/arena-migrering-typer";
 import type {Migreringshendelse as Hendelse} from "~/features/migrering/use-migreringshendelser";
+
+vi.mock("~/features/migrering/clients/melding-client.server", () => ({
+    hentMelding: vi.fn(),
+}));
 
 const detaljer: components["schemas"]["MigreringStartetHendelseResponse"] = {
     id: 42,
@@ -19,7 +24,7 @@ const detaljer: components["schemas"]["MigreringStartetHendelseResponse"] = {
 function visHendelser(
     loader: LoaderFunction,
     hendelser: Hendelse[] = [{id: 42, hendelse: "MIGRERING_STARTET"}],
-    meldingLoader: LoaderFunction = () => ({melding: {beskrivelse: "Detaljinnhold"}, feil: null}),
+    meldingLoader: LoaderFunction = () => ({melding: {beskrivelse: "Detaljinnhold"}}),
 ) {
     const RoutesStub = createRoutesStub([
         {
@@ -33,7 +38,7 @@ function visHendelser(
             ),
         },
         {path: "/api/migrering/hendelse/:hendelseId", loader},
-        {path: "/api/migrering/melding/:meldingId", loader: meldingLoader},
+        {path: "/migrering/meldinger/:meldingId/raw", Component: MigreringMeldingRawVisningDialog, loader: meldingLoader},
     ]);
     return render(<RoutesStub initialEntries={["/"]}/>);
 }
@@ -53,15 +58,14 @@ describe("Migreringshendelse", () => {
         expect(loader).not.toHaveBeenCalled();
 
         fireEvent.click(knapp);
-        const dialog = await apneRawMelding();
-        expect(await within(dialog).findByText(/Detaljinnhold/)).toBeVisible();
-        fireEvent.click(within(dialog).getAllByRole("button", {name: "Lukk"})[1]);
+        expect(await screen.findByRole("button", {name: "Vis raw melding"}))
+            .toHaveAttribute("href", "/migrering/meldinger/melding-1/raw");
         expect(loader).toHaveBeenCalledTimes(1);
         expect(loader.mock.calls[0][0].params.hendelseId).toBe("42");
 
         fireEvent.click(knapp);
         fireEvent.click(knapp);
-        expect(await within(await apneRawMelding()).findByText(/Detaljinnhold/)).toBeVisible();
+        expect(await screen.findByRole("button", {name: "Vis raw melding"})).toBeVisible();
         expect(loader).toHaveBeenCalledTimes(1);
     });
 
@@ -82,7 +86,7 @@ describe("Migreringshendelse", () => {
         expect(loader).toHaveBeenCalledTimes(1);
 
         await act(async () => resolve({hendelse: detaljer, feil: null}));
-        expect(await within(await apneRawMelding()).findByText(/Detaljinnhold/)).toBeVisible();
+        expect(await screen.findByRole("button", {name: "Vis raw melding"})).toBeVisible();
     });
 
     it("viser API-feil i elementet og lar brukeren prove igjen", async () => {
@@ -98,7 +102,7 @@ describe("Migreringshendelse", () => {
         expect(await screen.findByRole("alert")).toHaveTextContent("Du har ikke tilgang");
 
         fireEvent.click(screen.getByRole("button", {name: "Prøv igjen"}));
-        expect(await within(await apneRawMelding()).findByText(/Detaljinnhold/)).toBeVisible();
+        expect(await screen.findByRole("button", {name: "Vis raw melding"})).toBeVisible();
         expect(loader).toHaveBeenCalledTimes(2);
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     });
@@ -122,22 +126,21 @@ describe("Migreringshendelse", () => {
         ], meldingLoader);
 
         fireEvent.click(screen.getByRole("button", {name: "FORSTE DP-SAK"}));
-        const dialog = await apneRawMelding();
-        expect(await within(dialog).findByText(/Detaljer melding-42/)).toBeVisible();
-        fireEvent.click(within(dialog).getAllByRole("button", {name: "Lukk"})[1]);
+        const forsteLenke = await screen.findByRole("button", {name: "Vis raw melding"});
+        expect(forsteLenke).toHaveAttribute("href", "/migrering/meldinger/melding-42/raw");
         expect(loader).toHaveBeenCalledTimes(1);
 
         fireEvent.click(screen.getByRole("button", {name: "ANDRE DP-SAK"}));
         await waitFor(() => expect(screen.getAllByRole("button", {name: "Vis raw melding"})).toHaveLength(2));
-        const knapper = screen.getAllByRole("button", {name: "Vis raw melding"});
-        fireEvent.click(knapper[1]);
+        const [, andreLenke] = screen.getAllByRole("button", {name: "Vis raw melding"});
+        expect(forsteLenke).toHaveAttribute("href", "/migrering/meldinger/melding-42/raw");
+        expect(andreLenke).toHaveAttribute("href", "/migrering/meldinger/melding-43/raw");
+        fireEvent.click(andreLenke);
         const andreDialog = await screen.findByRole("dialog", {name: "Raw melding"});
         expect(await within(andreDialog).findByText(/Detaljer melding-43/)).toBeVisible();
         expect(within(andreDialog).queryByText(/Detaljer melding-42/)).not.toBeInTheDocument();
-        expect(screen.getByText(/Detaljer melding-42/)).toBeInTheDocument();
         expect(loader).toHaveBeenCalledTimes(2);
-        expect(meldingLoader.mock.calls.map(([args]) => args.params.meldingId))
-            .toEqual(["melding-42", "melding-43"]);
+        expect(meldingLoader.mock.calls.map(([args]) => args.params.meldingId)).toEqual(["melding-43"]);
     });
 
     it("viser manglende ID uten a kalle API-et", async () => {
@@ -155,11 +158,12 @@ describe("Migreringshendelse", () => {
             melding: {beskrivelse: "<script>sensitivtInnhold()</script>"},
             feil: null,
         });
-        const {container} = visHendelser(loader, undefined, meldingLoader);
+        visHendelser(loader, undefined, meldingLoader);
 
         fireEvent.click(screen.getByRole("button", {name: "MIGRERING_STARTET DP-SAK"}));
-        expect(await within(await apneRawMelding()).findByText(/<script>sensitivtInnhold\(\)<\/script>/)).toBeVisible();
-        expect(container.querySelector("script")).toBeNull();
+        const dialog = await apneRawMelding();
+        expect(await within(dialog).findByText(/<script>sensitivtInnhold\(\)<\/script>/)).toBeVisible();
+        expect(dialog.querySelector("script")).toBeNull();
     });
 
     it("viser JSON-lister i JSON-visningen", async () => {
