@@ -1,16 +1,16 @@
-import { PassThrough } from "node:stream";
+import {PassThrough} from "node:stream";
 
-import type { EntryContext } from "react-router";
-import { createReadableStreamFromReadable } from "@react-router/node";
-import { ServerRouter } from "react-router";
-import { isbot } from "isbot";
-import type { RenderToPipeableStreamOptions } from "react-dom/server";
-import { renderToPipeableStream } from "react-dom/server";
+import type {EntryContext} from "react-router";
+import {ServerRouter} from "react-router";
+import {createReadableStreamFromReadable} from "@react-router/node";
+import {isbot} from "isbot";
+import type {RenderToPipeableStreamOptions} from "react-dom/server";
+import {renderToPipeableStream} from "react-dom/server";
 import {getEnv} from "~/utils/env.utils";
 import {logger} from "~/utils/logger.utils";
 import {unleash} from "~/utils/unleash.server";
 
-export const streamTimeout = 5_000;
+export const streamTimeout = 15_000;
 
 if (getEnv("USE_MSW") === "true") {
   const { startMockServer } = await import("../mocks/mock-server");
