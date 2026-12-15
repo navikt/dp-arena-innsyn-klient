@@ -115,6 +115,11 @@ export async function hentBulkMigreringer(request: Request) {
     const {data, error, response} = await arenaMigreringClient.GET("/arena/migrering/sak/bulk", {
         headers: getHeaders(token),
         signal: request.signal,
+        params: {
+            query: {
+                limit: 50,
+            },
+        },
         cache: "no-store",
     });
 

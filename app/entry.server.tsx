@@ -10,7 +10,7 @@ import {getEnv} from "~/utils/env.utils";
 import {logger} from "~/utils/logger.utils";
 import {unleash} from "~/utils/unleash.server";
 
-export const streamTimeout = 15_000;
+export const streamTimeout = 30_000;
 
 if (getEnv("USE_MSW") === "true") {
   const { startMockServer } = await import("../mocks/mock-server");
