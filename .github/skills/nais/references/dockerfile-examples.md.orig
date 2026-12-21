@@ -100,7 +100,7 @@ CMD ["server/dist/index.js"]
 ### Node.js with build in Dockerfile
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-dev@sha256:157b6a9a622f43a728cdafa4196f6a9b097e53a6cb1f4a7a7bc93bbb48aca157 AS builder
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-dev@sha256:a3bd9c157e0bc654eab6f9f63aea94d2eb3958242ceb254c3b7ba8a7ee8e0b4c AS builder
 WORKDIR /app
 COPY . /app
 RUN npm ci
