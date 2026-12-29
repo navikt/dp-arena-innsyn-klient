@@ -12,7 +12,7 @@ FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha25
 # ✅ Free Chainguard for Go and nginx
 FROM cgr.dev/chainguard/go:latest@sha256:aa1eb9a38526c7d6e3709296d843e28665745bc4ff996308097b808b16eca381
 FROM cgr.dev/chainguard/static:latest@sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80
-FROM cgr.dev/chainguard/nginx:latest@sha256:97b5c79c72a8c954fae7fd2b02579cd6717d6a0e26550a7fa623cc0127c87d39
+FROM cgr.dev/chainguard/nginx:latest@sha256:e77ba3405712d434af88be59a7a689ecdbe010d33bb0c6105cd4b7d18e18fe2b
 
 # ⚠️ Google distroless works, but Chainguard is preferred at Nav
 FROM gcr.io/distroless/java21-debian12:nonroot@sha256:7e37784d94dccbf5ccb195c73b295f5ad00cd266512dfbac12eb9c3c28f8077d
