@@ -10,7 +10,7 @@ FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha
 FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:e414d016afc8aa2f6de9dca47c23bc84c79a1940c03a22a24454dad99c4dda84
 
 # ✅ Free Chainguard for Go and nginx
-FROM cgr.dev/chainguard/go:latest@sha256:dc7bbc222443e08ca76e886a7797a669f8f18cb6b4dee0509cfe232efd07daaf
+FROM cgr.dev/chainguard/go:latest@sha256:79e9738562ed42f59da25f5353e589704aa09c28388a3d24a3e671436d45ce8e
 FROM cgr.dev/chainguard/static:latest@sha256:9616212efb30553fb3426d2ce6dc82ff0c0199b209052683a76401331b654b80
 FROM cgr.dev/chainguard/nginx:latest@sha256:e77ba3405712d434af88be59a7a689ecdbe010d33bb0c6105cd4b7d18e18fe2b
 
@@ -69,7 +69,7 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 ### Go
 
 ```dockerfile
-FROM cgr.dev/chainguard/go:latest@sha256:dc7bbc222443e08ca76e886a7797a669f8f18cb6b4dee0509cfe232efd07daaf AS builder
+FROM cgr.dev/chainguard/go:latest@sha256:79e9738562ed42f59da25f5353e589704aa09c28388a3d24a3e671436d45ce8e AS builder
 ENV GOOS=linux
 ENV CGO_ENABLED=0
 WORKDIR /src
