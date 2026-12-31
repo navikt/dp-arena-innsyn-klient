@@ -141,7 +141,7 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM cgr.dev/chainguard/nginx@sha256:bb154d0331c9b2a999ffdddabd5ea9967c5fa4001a11a88c81d651cf325809e4 AS production
+FROM cgr.dev/chainguard/nginx@sha256:4eecd83c56300f8b54b9a19b1e045eb27d9b31d3ebe08c4b2072212207142844 AS production
 COPY --from=build /app/build /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
