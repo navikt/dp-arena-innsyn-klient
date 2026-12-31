@@ -7,7 +7,7 @@ Examples for `instructions/docker.instructions.md`. The rules live in that file;
 ```dockerfile
 # ✅ Chainguard from Nav's registry
 FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/jre:openjdk-21@sha256:d076ea3009c911a3a1076c7aa61804219f4570b08f07b83ba818ef6066881763
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:e414d016afc8aa2f6de9dca47c23bc84c79a1940c03a22a24454dad99c4dda84
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:56855a376cf2aa1b9d9b145b0b684fa5e56ad3e2e7281403d2e23cde2e88ab9e
 
 # ✅ Free Chainguard for Go and nginx
 FROM cgr.dev/chainguard/go:latest@sha256:79e9738562ed42f59da25f5353e589704aa09c28388a3d24a3e671436d45ce8e
@@ -87,7 +87,7 @@ ENTRYPOINT ["/app/app"]
 ### Node.js
 
 ```dockerfile
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:e414d016afc8aa2f6de9dca47c23bc84c79a1940c03a22a24454dad99c4dda84
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:56855a376cf2aa1b9d9b145b0b684fa5e56ad3e2e7281403d2e23cde2e88ab9e
 ENV NODE_ENV=production
 ENV NPM_CONFIG_CACHE=/tmp
 WORKDIR /app
@@ -106,7 +106,7 @@ COPY . /app
 RUN npm ci
 RUN npm run build
 
-FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:e414d016afc8aa2f6de9dca47c23bc84c79a1940c03a22a24454dad99c4dda84
+FROM europe-north1-docker.pkg.dev/cgr-nav/pull-through/nav.no/node:26-slim@sha256:56855a376cf2aa1b9d9b145b0b684fa5e56ad3e2e7281403d2e23cde2e88ab9e
 WORKDIR /app
 COPY --from=builder /app /app
 CMD ["build/server.js"]
